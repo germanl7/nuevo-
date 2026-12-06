@@ -42,7 +42,7 @@ document.getElementById("searchBtn").addEventListener("click",()=>{activeFilter=
 searchInput.addEventListener("input",renderServices);
 document.getElementById("showAllBtn").addEventListener("click",()=>setFilter("Todos"));
 document.getElementById("savedBtn").addEventListener("click",()=>{savedOnly=!savedOnly;activeFilter="Todos";document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x.dataset.filter==="Todos"));document.getElementById("savedBtn").innerHTML=savedOnly?'♥ <span>Ver todos</span>':'♡ <span>Guardados</span>';renderServices();document.getElementById("servicios").scrollIntoView({behavior:"smooth"});});
-["publishTop","publishHero","publishBottom"].forEach(id=>document.getElementById(id).addEventListener("click",openPublish));
+["publishTop","publishHero","publishBottom","publishFinal"].forEach(id=>document.getElementById(id).addEventListener("click",openPublish));
 document.getElementById("closeModal").addEventListener("click",closePublish);
 document.getElementById("modalLayer").addEventListener("click",event=>{if(event.target.id==="modalLayer")closePublish();});
 document.getElementById("closeDetail").addEventListener("click",closeDetails);
