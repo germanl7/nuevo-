@@ -178,7 +178,7 @@ const httpServer = createServer((req, res) => {
     });
     res.end(JSON.stringify({
       ok: true,
-      game: "NEON GRID",
+      game: "RACE MASTER 3D",
       service: "multiplayer",
       protocol: "colyseus",
       track: "neon-coastline",
@@ -198,4 +198,4 @@ const gameServer = new Server({
 });
 gameServer.define("race", RaceRoom);
 await gameServer.listen(port);
-console.log(`NEON GRID multiplayer server listening on ${port}`);
+console.log(`RACE MASTER 3D multiplayer server listening on ${port}`);
