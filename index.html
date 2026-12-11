@@ -466,10 +466,10 @@ function applyCarAppearance(){
  const chosen=career.colors[selectedCar]||'#19c8ed',tint=new THREE.Color(chosen);
  playerCar.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.color.lerp(tint,.24)}});
 }
-$('#garageOpen').onclick=()=>showHub('garage');$('#eventsOpen').onclick=()=>showHub('boss');$('#hubClose').onclick=()=>$('#gameHub').classList.remove('show');
-$('#bossStart').onclick=()=>{if(career.cups<10)return;$('#gameHub').classList.remove('show');bossMode=true;beginRace()};
 const garageButton=document.createElement('button');garageButton.id='garageOpen';garageButton.className='btn secondary';garageButton.textContent='GARAGE / MEJORAS';document.querySelector('.actions').appendChild(garageButton);
 const eventsButton=document.createElement('button');eventsButton.id='eventsOpen';eventsButton.className='btn secondary';eventsButton.textContent='🏆 BOSS FIGHT';document.querySelector('.actions').appendChild(eventsButton);
+$('#garageOpen').onclick=()=>showHub('garage');$('#eventsOpen').onclick=()=>showHub('boss');$('#hubClose').onclick=()=>$('#gameHub').classList.remove('show');
+$('#bossStart').onclick=()=>{if(career.cups<10)return;$('#gameHub').classList.remove('show');bossMode=true;beginRace()};
 
 function selectCar(index){
  selectedCar=(index+CAR_SHOWCASE.length)%CAR_SHOWCASE.length;
@@ -522,7 +522,7 @@ if(networkRoom){networkRoom.send('input',{steer,throttle:accel?1:0,brake:brake?1
 }
 function updateRivals(dt){
  if(!networkRoom){
-  for(const r of rivals){const target=mode==='arcade'?r.speed:r.speed*.82,p1=ellipsePoint(r.progress-.001),p2=ellipsePoint(r.progress+.001),radius=p2.distanceTo(p1)/.002;r.progress+=(target/3.6)/radius*dt*r.skill;poseCar(r.car,r.progress,r.lane);r.car.rotation.y+=Math.sin(performance.now()*.001+r.progress)*.008}
+  for(const r of rivals){const target=(mode==='arcade'?r.speed:r.speed*.82)*(bossMode&&r.name==='TITAN'?1.08:1),p1=ellipsePoint(r.progress-.001),p2=ellipsePoint(r.progress+.001),radius=p2.distanceTo(p1)/.002;r.progress+=(target/3.6)/radius*dt*r.skill;poseCar(r.car,r.progress,r.lane);r.car.rotation.y+=Math.sin(performance.now()*.001+r.progress)*.008}
  }
  const opponents=networkRoom?Array.from(remoteCars.values()):rivals;
  position=1+opponents.filter(r=>r.progress>progress).length;
@@ -541,10 +541,10 @@ function updateStandings(){
 function updateLap(){const completed=Math.floor(progress/(Math.PI*2));if(completed>lap){lap=completed;if(lap>=3){finishRace();return}toast('VUELTA '+(lap+1)+' / 03');$('#lapReadout').textContent=(lap+1)+'/3';}}
 function updateCamera(dt){const tangent=getPathTangent(progress);const behind=tangent.clone().multiplyScalar(-15);const target=playerCar.position.clone().add(behind).add(new THREE.Vector3(0,7.5,0));camera.position.lerp(target,1-Math.pow(.001,dt));const look=playerCar.position.clone().add(tangent.clone().multiplyScalar(11)).add(new THREE.Vector3(0,1.1,0));camera.lookAt(look);camera.updateProjectionMatrix()}
 function updateHud(){elapsed=(performance.now()-startTime)/1000;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=(elapsed%60).toFixed(1).padStart(4,'0');$('#raceTimer').textContent=mm+':'+ss;$('#speedReadout').textContent=String(Math.round(speed)).padStart(3,'0');$('#speedReadoutBottom').textContent=String(Math.round(speed)).padStart(3,'0');$('#nitroBar').style.width=nitro+'%';$('#nitroPct').textContent=Math.round(nitro)+'%';$('#lapReadout').textContent=(Math.min(lap+1,3))+'/3'}
-function beginRace(){resetObstacles();state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');speed=0;nitro=100;progress=0;lap=0;driftScore=0;position=1;nextCheckpoint=0;playerCar.userData.lane=0;poseCar(playerCar,0,0);rivals.forEach((r,i)=>{r.progress=-(i+1)*.012;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='1/3';$('#positionReadout').textContent='1ST';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 3 vueltas.');},550)}};setTimeout(tick,800)}
+function beginRace(){resetObstacles();state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');speed=0;nitro=100;progress=0;lap=0;driftScore=0;position=1;nextCheckpoint=0;playerCar.userData.lane=0;poseCar(playerCar,0,0);rivals.forEach((r,i)=>{r.progress=-(i+1)*.012;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;if(bossMode&&i===0){r.name='TITAN';r.speed=mode==='arcade'?226:198;}else r.name=['VOLT','BLAZE','NOVA'][i];r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='1/3';$('#positionReadout').textContent='1ST';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 3 vueltas.');},550)}};setTimeout(tick,800)}
 function finishRace(){
  state='finished';$('#countdown').classList.remove('show');$('#finish').classList.add('show');
- $('#finishTitle').innerHTML=position===1?'YOU ARE<br>THE CHAMPION':'RACE<br>COMPLETE';
+ $('#finishTitle').innerHTML=bossMode?'BOSS<br>DEFEATED':position===1?'YOU ARE<br>THE CHAMPION':'RACE<br>COMPLETE';
  const recordKey='neon-grid-best-'+mode,previous=Number(localStorage.getItem(recordKey)||0),isRecord=!previous||elapsed<previous;
  if(isRecord)localStorage.setItem(recordKey,String(elapsed));
  const best=isRecord?elapsed:previous,format=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(1).padStart(4,'0');
