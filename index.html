@@ -1223,9 +1223,14 @@ function renderWorldTracks(){
  updateWorldTrackLabel();
 }
 function updateWorldTrackLabel(){$('#worldSelectedTrack').textContent=String(selectedTrack+1).padStart(2,'0')+' / '+TRACKS[selectedTrack].name;$('#worldFeatureTrack').textContent=TRACKS[selectedTrack].name;$('#worldFeatureDesc').textContent=worldTrackMeta[selectedTrack][4]+' · '+TRACKS[selectedTrack].region}
-$('#worldGarageHost').appendChild($('#gameHub .hub-panel'));
+// Mover el panel del garaje sin perder la referencia al botón de cierre.
+const garagePanel=$('#gameHub .hub-panel');
+if(garagePanel){
+ const garageClose=garagePanel.querySelector('.hub-close');
+ if(garageClose)garageClose.style.display='none';
+ $('#worldGarageHost').appendChild(garagePanel);
+}
 $('#gameHub').className='world-garage-content';
-$('#gameHub .hub-close').style.display='none';
 $('#garageOpen').onclick=()=>showWorldPage('garage');
 $('#eventsOpen').onclick=()=>showWorldPage('career');
 $('#hubClose').onclick=()=>showWorldPage('home');
