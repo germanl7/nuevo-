@@ -20,6 +20,16 @@ jobs:
         run: npm install
       - name: Check server syntax
         run: node --check server/index.js
+      - name: Check browser game script syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          start = html.index('<script type="module">') + len('<script type="module">')
+          end = html.index('</script>', start)
+          Path('/tmp/neon-grid-client.mjs').write_text(html[start:end], encoding='utf-8')
+          PY
+          node --check /tmp/neon-grid-client.mjs
       - name: Start server and check health endpoint
         run: |
           npm start > /tmp/neon-grid-server.log 2>&1 &
