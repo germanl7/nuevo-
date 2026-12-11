@@ -351,7 +351,7 @@ Promise.allSettled(CAR_ASSETS.map((asset,index)=>carLoader.loadAsync(asset.url).
  else toast('No se pudieron cargar los coches 3D. Comprueba la conexión.');
  if(loaded<CAR_ASSETS.length)console.warn('Modelos de coche no disponibles:',results.filter(result=>result.status==='rejected'));
 });
-const playerCar=makeCar(0x18c5ed,0x39dfff);playerCar.position.set(0,0,RZ);
+const playerCar=makeCar(0x18c5ed,0x39dfff);playerCar.position.copy(ellipsePoint(0));
 const CAR_SHOWCASE=[{name:'E-HYPER GT',category:'HYPERSPORT',power:'980 HP'},{name:'CLASSIC V12',category:'SUPERCAR',power:'720 HP'},{name:'WIDEBODY R',category:'TRACK SPEC',power:'860 HP'}];
 let selectedCar=0;
 function selectCar(index){
@@ -376,7 +376,7 @@ function selectTrack(index){
 document.querySelectorAll('[data-track]').forEach(el=>el.addEventListener('click',()=>selectTrack(Number(el.dataset.track))));
 const aiColors=[0xff3838,0xffa72e,0x8e65ff,0xe7edf2,0x35d68c];const rivals=aiColors.map((c,i)=>({car:makeCar(c,c),progress:(i+1)*.009+0.012,speed:174+Math.random()*24,skill:.91+Math.random()*.13,lane:(i%2?1:-1)*(2.1+Math.random()*1.7),name:['VOLT','BLAZE','NOVA','GHOST','RUSH'][i],finished:false}));
 function poseCar(obj,progress,lane=0){const a=progress%(Math.PI*2),p=ellipsePoint(a,lane),t=getPathTangent(a);obj.position.set(p.x,.02,p.z);obj.rotation.y=Math.atan2(t.x,t.z)}
-rivals.forEach(r=>poseCar(r.car,r.progress,r.lane));
+rivals.forEach(r=>poseCar(r.car,r.progress,r.lane));poseCar(playerCar,0,0);
 // Start/finish gantry and checkpoints
 /* Gantry and start line are rebuilt with the selected circuit. */
 const checkpoints=[Math.PI/2,Math.PI,Math.PI*1.5,Math.PI*2];let nextCheckpoint=0;
@@ -423,7 +423,7 @@ function updateStandings(){
 function updateLap(){const completed=Math.floor(progress/(Math.PI*2));if(completed>lap){lap=completed;if(lap>=3){finishRace();return}toast('VUELTA '+(lap+1)+' / 03');$('#lapReadout').textContent=(lap+1)+'/3';}}
 function updateCamera(dt){const tangent=getPathTangent(progress);const behind=tangent.clone().multiplyScalar(-15);const target=playerCar.position.clone().add(behind).add(new THREE.Vector3(0,7.5,0));camera.position.lerp(target,1-Math.pow(.001,dt));const look=playerCar.position.clone().add(tangent.clone().multiplyScalar(11)).add(new THREE.Vector3(0,1.1,0));camera.lookAt(look);camera.updateProjectionMatrix()}
 function updateHud(){elapsed=(performance.now()-startTime)/1000;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=(elapsed%60).toFixed(1).padStart(4,'0');$('#raceTimer').textContent=mm+':'+ss;$('#speedReadout').textContent=String(Math.round(speed)).padStart(3,'0');$('#speedReadoutBottom').textContent=String(Math.round(speed)).padStart(3,'0');$('#nitroBar').style.width=nitro+'%';$('#nitroPct').textContent=Math.round(nitro)+'%';$('#lapReadout').textContent=(Math.min(lap+1,3))+'/3'}
-function beginRace(){state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');speed=0;nitro=100;progress=0;lap=0;driftScore=0;position=1;nextCheckpoint=0;playerCar.userData.lane=0;playerCar.position.set(0,0,RZ);rivals.forEach((r,i)=>{r.progress=-(i+1)*.012;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='1/3';$('#positionReadout').textContent='1ST';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 3 vueltas.');},550)}};setTimeout(tick,800)}
+function beginRace(){state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');speed=0;nitro=100;progress=0;lap=0;driftScore=0;position=1;nextCheckpoint=0;playerCar.userData.lane=0;poseCar(playerCar,0,0);rivals.forEach((r,i)=>{r.progress=-(i+1)*.012;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='1/3';$('#positionReadout').textContent='1ST';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 3 vueltas.');},550)}};setTimeout(tick,800)}
 function finishRace(){
  state='finished';$('#countdown').classList.remove('show');$('#finish').classList.add('show');
  $('#finishTitle').innerHTML=position===1?'YOU ARE<br>THE CHAMPION':'RACE<br>COMPLETE';
