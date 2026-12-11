@@ -594,8 +594,34 @@ button,a{ -webkit-tap-highlight-color:transparent }
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+// Carga tolerante de Three.js: si falla un CDN, prueba un segundo proveedor.
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (primaryError) {
+  console.warn('CDN principal de Three.js no disponible; probando respaldo.', primaryError);
+  try {
+    THREE = await import('https://esm.sh/three@0.160.0');
+  } catch (fallbackError) {
+    console.error('No se pudo cargar Three.js desde ninguno de los proveedores.', fallbackError);
+    const message = document.querySelector('#connectionStatus');
+    if (message) message.textContent = 'No se pudo cargar el motor 3D. Comprueba tu conexión y recarga la página.';
+    document.querySelector('#worldPlay')?.addEventListener('click', () => {
+      alert('El motor 3D no pudo cargarse. Comprueba tu conexión a internet y recarga el juego.');
+    });
+    document.querySelector('#worldFriends')?.addEventListener('click', () => {
+      document.querySelector('#modal')?.classList.add('show');
+    });
+    throw fallbackError;
+  }
+}
 
+window.addEventListener('error', event => {
+  console.error('Error global de RACE MASTER 3D:', event.error || event.message);
+});
+window.addEventListener('unhandledrejection', event => {
+  console.error('Error asíncrono de RACE MASTER 3D:', event.reason);
+});
 const $=s=>document.querySelector(s),root=$('#scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07111b);scene.fog=new THREE.FogExp2(0x07111b,.0028);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);camera.position.set(0,10,22);
