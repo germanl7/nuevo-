@@ -589,7 +589,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
   <button class="race-pause" id="pauseRace" type="button" aria-label="Pausar carrera">Ⅱ</button><button class="race-fullscreen" id="fullscreenRace" type="button" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
   <div class="race-chip"><small>POSICIÓN</small><strong id="positionReadout">1ST</strong></div>
   <div class="race-chip speed-chip"><small>VELOCIDAD</small><div class="speed-line"><strong id="speedReadout">000</strong><small>KM/H</small></div></div>
-  <div class="minimap"><svg viewBox="0 0 160 150" aria-label="Mapa del circuito"><ellipse class="map-track" cx="80" cy="75" rx="58" ry="54"/><ellipse class="map-inner" cx="80" cy="75" rx="47" ry="43"/><circle class="map-rival" id="mapRival0" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival1" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival2" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival3" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival4" cx="80" cy="75" r="3.5"/><circle class="map-player" id="mapPlayer" cx="80" cy="129" r="5"/></svg></div>
+  <div class="minimap"><svg viewBox="0 0 160 150" aria-label="Mapa del circuito"><path class="map-track" id="mapTrackPath" d="M80 20 C125 20 140 48 138 75 C138 112 112 130 80 130 C45 130 22 108 22 75 C22 43 45 20 80 20"/><path class="map-inner" d="M80 29 C116 29 130 51 129 75 C129 104 108 121 80 121 C51 121 31 102 31 75 C31 51 51 29 80 29"/><circle class="map-rival" id="mapRival0" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival1" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival2" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival3" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival4" cx="80" cy="75" r="3.5"/><circle class="map-player" id="mapPlayer" cx="80" cy="129" r="5"/></svg></div>
  </div>
 </div>
 <div class="leaderboard"><div class="leaderboard-head">LIVE RACE / STANDINGS</div><div id="leaderRows">
@@ -692,7 +692,7 @@ const TRACK_RAMP_LAYOUTS={
 };
 function rebuildTrackCurve(){
  const cfg=activeTrack();
- trackCurve=new THREE.CatmullRomCurve3(cfg.points.map(([x,z])=>new THREE.Vector3(x,0,z)),true,'centripetal',.5);
+ trackCurve=new THREE.CatmullRomCurve3(cfg.points.map(([x,z])=>new THREE.Vector3(x*1.32,0,z*1.32)),true,'centripetal',.5);
  trackCurve.arcLengthDivisions=2400;
  trackCurve.updateArcLengths();
 }
@@ -762,6 +762,16 @@ function buildTrack(){
   dashPose.position.set(p.x,.014,p.z);dashPose.rotation.set(0,Math.atan2(t.x,t.z),0);dashPose.updateMatrix();dashMesh.setMatrixAt(i,dashPose.matrix);
  }
  dashMesh.instanceMatrix.needsUpdate=true;trackGroup.add(dashMesh);
+ // Flechas de dirección en el asfalto: siempre muestran hacia dónde continúa el trazado.
+ const arrowMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,side:THREE.DoubleSide});
+ const arrowsMesh=new THREE.InstancedMesh(new THREE.ConeGeometry(.48,1.45,3),arrowMat,54);
+ const arrowPose=new THREE.Object3D();
+ for(let i=0;i<54;i++){
+  const t=i/54,p=ellipsePoint(t*Math.PI*2),tan=trackCurve.getTangentAt(t),heading=Math.atan2(tan.x,tan.z);
+  arrowPose.position.set(p.x,.035,p.z);arrowPose.rotation.set(-Math.PI/2,0,-heading);arrowPose.scale.set(.82,.82,.82);arrowPose.updateMatrix();arrowsMesh.setMatrixAt(i,arrowPose.matrix);
+ }
+ arrowsMesh.instanceMatrix.needsUpdate=true;trackGroup.add(arrowsMesh);
+
  // Carriles adicionales y balizas reflectantes: la calzada deja de verse como una cinta vacía.
  const laneDash=new THREE.InstancedMesh(new THREE.BoxGeometry(.095,.022,2.05),new THREE.MeshBasicMaterial({color:0xe9f4fa,transparent:true,opacity:.34}),152);
  const lanePose=new THREE.Object3D();
@@ -891,6 +901,7 @@ function buildTrack(){
  gantry.position.copy(start);gantry.position.y=0;gantry.rotation.y=heading;trackGroup.add(gantry);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(ROAD,.045,1.5),mats.white);stripe.position.copy(start);stripe.position.y=.025;stripe.rotation.y=heading;trackGroup.add(stripe);
  addJumpRamps();
+ refreshMiniMap();
  $('#trackName').textContent=cfg.name;$('#trackRegion').textContent=cfg.region;$('#trackTag').textContent=cfg.tag;
  $('#trackNumber').textContent=String(selectedTrack+1).padStart(2,'0')+' / '+String(TRACKS.length).padStart(2,'0');$('#trackMini').textContent=String(selectedTrack+1).padStart(2,'0');$('#mobileTrackName').textContent=cfg.name.split(' ')[0];
  document.querySelectorAll('[data-track]').forEach(el=>el.classList.toggle('active',Number(el.dataset.track)===selectedTrack));
@@ -1204,18 +1215,30 @@ function updateRivals(dt){
  updateStandings();
  if(!networkRoom){const playerAngle=(progress%(Math.PI*2));for(const r of rivals){let d=Math.abs(((r.progress-playerAngle+Math.PI*3)%(Math.PI*2))-Math.PI);if(d<.035&&Math.abs((r.lane||0)-(playerCar.userData.lane||0))<2.1){speed=Math.max(0,speed-20);playerCar.userData.lane=clamp((playerCar.userData.lane||0)+(playerCar.position.x<r.car.position.x?-1:1)*.5,-5,5);}}}
 }
+function mapPoint(progressValue,lane=0){
+ const p=ellipsePoint(progressValue,lane),cfg=activeTrack();
+ const maxX=Math.max(...cfg.points.map(v=>Math.abs(v[0])))*1.32+ROAD+12;
+ const maxZ=Math.max(...cfg.points.map(v=>Math.abs(v[1])))*1.32+ROAD+12;
+ return {x:80+p.x/maxX*65,y:75+p.z/maxZ*60};
+}
+function refreshMiniMap(){
+ const path=$('#mapTrackPath');if(!path)return;
+ const samples=180,pts=[];
+ for(let i=0;i<samples;i++){const p=mapPoint(i/samples*Math.PI*2);pts.push((i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1))}
+ path.setAttribute('d',pts.join(' ')+' Z');
+}
 function updateStandings(){
  const onlineField=networkRoom?Array.from(remoteCars.values()).map((r,i)=>({name:r.name,progress:r.progress,lane:r.lane,color:['#ff8c40','#58d8ff','#c08bff','#6ee7a8','#ff6b91','#f3dc69'][i%6]})):[];
  const offlineField=rivals.map((r,i)=>({name:r.name,progress:r.progress,lane:r.lane,color:'#'+aiColors[i].toString(16).padStart(6,'0')}));
  const field=[{name:'YOU',progress,lane:playerCar.userData.lane||0,color:'#18c5ed',me:true},...(networkRoom?onlineField:offlineField)].sort((a,b)=>b.progress-a.progress);
  const rows=$('#leaderRows');if(rows)rows.innerHTML=field.map((r,i)=>{const gap=i===0?'LEAD':'+'+(Math.abs(field[0].progress-r.progress)*66).toFixed(0)+'m';const safeName=String(r.name).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));return '<div class="leader-row '+(r.me?'me':'')+'"><span class="rank">'+(i+1)+'</span><i class="car-dot" style="--car:'+r.color+'"></i><span>'+safeName+'</span><span class="gap">'+gap+'</span></div>'}).join('');
- const p=$('#mapPlayer');if(p){const a=progress%(Math.PI*2);p.setAttribute('cx',(80+58*Math.sin(a)).toFixed(1));p.setAttribute('cy',(75+54*Math.cos(a)).toFixed(1))}
- rivals.forEach((r,i)=>{const dot=$('#mapRival'+i);if(dot){const a=r.progress%(Math.PI*2);dot.setAttribute('cx',(80+58*Math.sin(a)).toFixed(1));dot.setAttribute('cy',(75+54*Math.cos(a)).toFixed(1))}})
+ const p=$('#mapPlayer');if(p){const point=mapPoint(progress,playerCar.userData.lane||0);p.setAttribute('cx',point.x.toFixed(1));p.setAttribute('cy',point.y.toFixed(1))}
+ rivals.forEach((r,i)=>{const dot=$('#mapRival'+i);if(dot){const point=mapPoint(r.progress,r.lane||0);dot.setAttribute('cx',point.x.toFixed(1));dot.setAttribute('cy',point.y.toFixed(1))}})
 }
-function updateLap(){const completed=Math.floor(progress/(Math.PI*2));if(completed>lap){lap=completed;if(lap>=3){finishRace();return}toast('VUELTA '+(lap+1)+' / 03');$('#lapReadout').textContent=(lap+1)+'/3';}}
+function updateLap(){const completed=Math.floor(progress/(Math.PI*2));if(completed>lap){lap=completed;if(lap>=4){finishRace();return}toast('VUELTA '+(lap+1)+' / 04');$('#lapReadout').textContent=(lap+1)+'/4';}}
 function updateCamera(dt){const tangent=getPathTangent(progress);const behind=tangent.clone().multiplyScalar(-15);const target=playerCar.position.clone().add(behind).add(new THREE.Vector3(0,7.5,0));camera.position.lerp(target,1-Math.pow(.001,dt));const look=playerCar.position.clone().add(tangent.clone().multiplyScalar(11)).add(new THREE.Vector3(0,1.1,0));camera.lookAt(look);camera.updateProjectionMatrix()}
-function updateHud(){elapsed=(performance.now()-startTime)/1000;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=(elapsed%60).toFixed(1).padStart(4,'0');$('#raceTimer').textContent=mm+':'+ss;$('#speedReadout').textContent=String(Math.round(speed)).padStart(3,'0');$('#speedReadoutBottom').textContent=String(Math.round(speed)).padStart(3,'0');$('#nitroBar').style.width=nitro+'%';$('#nitroPct').textContent=Math.round(nitro)+'%';$('#lapReadout').textContent=(Math.min(lap+1,3))+'/3'}
-function beginRace(){worldUI.style.display='none';resetObstacles();state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');speed=0;nitro=100;progress=0;lap=0;driftScore=0;position=1;jumpHeight=0;jumpVelocity=0;jumpCooldown=0;nextCheckpoint=0;playerCar.userData.lane=0;poseCar(playerCar,0,0);rivals.forEach((r,i)=>{r.progress=-(i+1)*.012;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;if(bossMode&&i===0){r.name='TITAN';r.speed=mode==='arcade'?226:198;}else r.name=['VOLT','BLAZE','NOVA'][i];r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='1/3';$('#positionReadout').textContent='1ST';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 3 vueltas.');},550)}};setTimeout(tick,800)}
+function updateHud(){elapsed=(performance.now()-startTime)/1000;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=(elapsed%60).toFixed(1).padStart(4,'0');$('#raceTimer').textContent=mm+':'+ss;$('#speedReadout').textContent=String(Math.round(speed)).padStart(3,'0');$('#speedReadoutBottom').textContent=String(Math.round(speed)).padStart(3,'0');$('#nitroBar').style.width=nitro+'%';$('#nitroPct').textContent=Math.round(nitro)+'%';$('#lapReadout').textContent=(Math.min(lap+1,4))+'/4'}
+function beginRace(){worldUI.style.display='none';resetObstacles();state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');speed=0;nitro=100;progress=0;lap=0;driftScore=0;position=1;jumpHeight=0;jumpVelocity=0;jumpCooldown=0;nextCheckpoint=0;playerCar.userData.lane=0;poseCar(playerCar,0,0);rivals.forEach((r,i)=>{r.progress=-(i+1)*.012;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;if(bossMode&&i===0){r.name='TITAN';r.speed=mode==='arcade'?226:198;}else r.name=['VOLT','BLAZE','NOVA'][i];r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='1/4';$('#positionReadout').textContent='1ST';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 4 vueltas.');},550)}};setTimeout(tick,800)}
 function finishRace(){
  state='finished';$('#countdown').classList.remove('show');$('#finish').classList.add('show');
  const wasBoss=bossMode;$('#finishTitle').innerHTML=wasBoss?(position===1?'BOSS<br>DEFEATED':'BOSS<br>ESCAPED'):'FINISH';
