@@ -618,6 +618,17 @@ function mountRealCar(group,index){
  model.position.set(-center.x,-bounds.min.y,-center.z);
  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.envMapIntensity=1.15}}});
  group.clear();group.add(model);
+ const dims=bounds.getSize(new THREE.Vector3()),w=Math.max(1.25,dims.x),len=Math.max(2.8,dims.z),kit=new THREE.Group();
+ const dark=new THREE.MeshStandardMaterial({color:0x101821,metalness:.72,roughness:.3}),metal=new THREE.MeshStandardMaterial({color:0x9fb5c7,metalness:.88,roughness:.2}),neon=new THREE.MeshBasicMaterial({color:[0x43dfff,0xff5d9e,0xffc14c,0x8c70ff,0x6dff9a,0xff704c,0x43dfff,0xf2d6a0,0xff4d36][index%9]});
+ const spoiler=new THREE.Group(),wing=new THREE.Mesh(new THREE.BoxGeometry(w*.88,.13,.42),dark),legA=new THREE.Mesh(new THREE.BoxGeometry(.12,.58,.16),metal),legB=legA.clone();
+ wing.position.y=.62;legA.position.set(-w*.27,.34,0);legB.position.set(w*.27,.34,0);spoiler.add(wing,legA,legB);spoiler.position.z=-len*.39;spoiler.position.y=.08;
+ const skirtA=new THREE.Mesh(new THREE.BoxGeometry(.12,.22,len*.62),dark),skirtB=skirtA.clone();skirtA.position.set(-w*.48,.2,0);skirtB.position.set(w*.48,.2,0);kit.add(skirtA,skirtB);
+ if([0,2,7].includes(index)){const roof=new THREE.Mesh(new THREE.BoxGeometry(w*.48,.34,len*.26),new THREE.MeshStandardMaterial({color:0x172635,metalness:.35,roughness:.22}));roof.position.set(0,dims.y*.69,0);kit.add(roof)}
+ if([1,3,6,8].includes(index)){spoiler.position.y=.26;const splitter=new THREE.Mesh(new THREE.BoxGeometry(w*1.02,.12,.48),neon);splitter.position.set(0,.13,len*.46);kit.add(splitter)}
+ if([4,5].includes(index)){const bar=new THREE.Mesh(new THREE.BoxGeometry(w*1.08,.2,.2),metal);bar.position.set(0,.52,len*.48);kit.add(bar);for(let n=0;n<4;n++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),neon);lamp.position.set((n-1.5)*.32,dims.y*.82,len*.22);kit.add(lamp)}}
+ kit.add(spoiler);
+ const sideBadge=new THREE.Mesh(new THREE.BoxGeometry(.045,.16,.42),neon);sideBadge.position.set(w*.51,.45,0);kit.add(sideBadge);const sideBadge2=sideBadge.clone();sideBadge2.position.x=-w*.51;kit.add(sideBadge2);
+ group.add(kit);
  const glow=new THREE.Mesh(new THREE.CircleGeometry(.88,32),new THREE.MeshBasicMaterial({color:index%3===0?0x43cfff:0x8bd8ff,transparent:true,opacity:.13,depthWrite:false}));
  glow.rotation.x=-Math.PI/2;glow.position.y=.025;group.add(glow);
  const exhaust=new THREE.PointLight(0x46cfff,0,4);exhaust.position.set(0,.3,-1.65);group.add(exhaust);
@@ -708,7 +719,7 @@ function renderHub(){
  $('#bossStart').disabled=career.cups<10;$('#bossStart').style.opacity=career.cups<10?'.4':'1';
  $('#garageGrid').innerHTML=CAR_SHOWCASE.map((c,i)=>{const owned=career.owned.includes(i),bossLocked=i===8&&career.bossWins<1,st=carStats(i),active=i===selectedCar;return '<article class="hub-car '+(active?'selected':'')+'"><small>'+c.category+(i===0?' · INICIAL':i===8?' · JEFE':'')+'</small><h3>'+c.name+'</h3><div class="hub-stars">★★★</div>'+[['MANEJO',st.handling],['VELOCIDAD',st.top],['ACELERACIÓN',st.acc]].map(([n,v])=>'<div class="hub-bars"><span>'+n+'</span><i><b style="width:'+v*20+'%"></b></i><strong>'+v+'</strong></div>').join('')+'<div class="hub-actions"><button data-car="'+i+'" class="'+(owned?'primary-action':'')+'">'+(owned?(active?'SELECCIONADO':'ELEGIR'):bossLocked?'BOSS LOCKED':'COMPRAR · '+c.price.toLocaleString('es-CO'))+'</button></div></article>'}).join('');
  $('#garageActions').innerHTML='<button id="upgradeHandling">UPGRADE MANEJO · 900</button><button id="upgradeTop">UPGRADE VELOCIDAD · 900</button><button id="upgradeAcc">UPGRADE ACELERACIÓN · 900</button>';
- const colors=['#19c8ed','#f44352','#ffbf36','#8b65ff','#e8edf2','#45d39b','#ff7a3d','#f28ac7'];
+ const colors=['#19c8ed','#f44352','#ffbf36','#8b65ff','#e8edf2','#45d39b','#ff7a3d','#f28ac7','#9aff55','#ff7a9f','#a5b8cc','#ffdf70'];
  $('#paintActions').innerHTML='<span class="hub-muted" style="width:100%">PINTURA / selecciona un color</span>'+colors.map(c=>'<button class="hub-color" data-paint="'+c+'" style="background:'+c+'" aria-label="Pintura '+c+'"></button>').join('');
  $('#upgradeInfo').textContent=CAR_SHOWCASE[selectedCar].name+' · Nivel de mejoras: '+Object.values(carLevel(selectedCar)).reduce((a,b)=>a+b,0)+' · Cada mejora cuesta 900 créditos.';
  document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.car),c=CAR_SHOWCASE[i];if(!career.owned.includes(i)){if(i===8&&career.bossWins<1){toast('DERROTA AL TITÁN PARA DESBLOQUEAR ESTE VEHÍCULO');return}if(c.price>career.cash){toast('NO TIENES CRÉDITOS SUFICIENTES');return}career.cash-=c.price;career.owned.push(i);saveCareer();toast('VEHÍCULO DESBLOQUEADO: '+c.name)}selectedCar=i;selectCar(i);renderHub()});
@@ -731,7 +742,7 @@ function selectCar(index){
  mountRealCar(playerCar,selectedCar);applyCarAppearance();
  const spec=CAR_SHOWCASE[selectedCar];
  $('#carName').textContent=spec.name;$('#carClass').textContent=spec.category;$('#carPower').textContent=spec.power;
- $('#carIndex').textContent=String(selectedCar+1).padStart(2,'0')+' / 03';
+ $('#carIndex').textContent=String(selectedCar+1).padStart(2,'0')+' / 09';
  $('#mobileCarName').textContent=spec.name;saveCareer();
 }
 selectCar(selectedCar);
