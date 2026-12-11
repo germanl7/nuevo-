@@ -54,7 +54,12 @@ class RaceRoom extends Room {
       if (readyPlayers >= 1) this.state.phase = "racing";
     });
 
+    this.lastInputAt = new Map();
     this.onMessage("input", (client, input = {}) => {
+      const now = Date.now();
+      const previous = this.lastInputAt.get(client.sessionId) || 0;
+      if (now - previous < 20) return;
+      this.lastInputAt.set(client.sessionId, now);
       const player = this.state.players.get(client.sessionId);
       if (!player || this.state.phase !== "racing") return;
       player.steer = clamp(input.steer, -1, 1);
@@ -94,6 +99,7 @@ class RaceRoom extends Room {
   }
 
   onLeave(client) {
+    this.lastInputAt?.delete(client.sessionId);
     this.state.players.delete(client.sessionId);
     if (this.clients.length === 0) this.state.phase = "waiting";
   }
