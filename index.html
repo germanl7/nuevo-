@@ -555,7 +555,9 @@ function finishRace(){
  const cups=position===1?3:position===2?2:1;
  career.cash+=reward;career.cups+=cups;career.races++;if(position===1)career.wins++;
  if(bossMode){career.cash+=5000;career.cups+=5;career.bossWins++;bossMode=false}
- saveCareer();$('#cashFx').textContent='+
+ saveCareer();$('#cashFx').textContent='+'+'$'+reward.toLocaleString('es-CO');$('#cashFx').classList.remove('show');void $('#cashFx').offsetWidth;$('#cashFx').classList.add('show');
+ $('#finishCopy').textContent+=' · +'+reward+' CR · +'+cups+' COPAS'+(bossMode?' · RECOMPENSA DE JEFE':'');
+}
 function pauseRace(){if(state==='race'){state='paused';pauseStartedAt=performance.now();$('#pauseScreen').classList.add('show');$('#pauseScreen').setAttribute('aria-hidden','false')}else if(state==='paused'){startTime+=performance.now()-pauseStartedAt;state='race';$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');lastTime=performance.now()}}
 $('#pauseRace').onclick=pauseRace;$('#resumeRace').onclick=pauseRace;$('#pauseToMenu').onclick=()=>{$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');$('#backMenu').click()};
 $('#play').onclick=()=>{bossMode=false;beginRace()};$('#raceAgain').onclick=beginRace;function disconnectOnline(){
@@ -649,7 +651,7 @@ function startOnline(room){
 async function connectRoom(create){if(selectedTrack!==0)selectTrack(0);const raw=$('#serverUrl').value.trim();if(!raw){status('Pega primero la dirección del servidor multijugador.',true);return}const url=normalizeServer(raw);localStorage.setItem('neon-grid-server',url);const name=$('#pilotName').value.trim().slice(0,16)||'Piloto';status('CONECTANDO…');try{const client=new Client(url);const room=create?await client.create('race',{name,mode}):await client.joinById($('#joinCode').value.trim(),{name});startOnline(room);toast('Conexión multijugador establecida')}catch(e){status('No se pudo conectar. Comprueba el servidor.',true);console.error(e)}}
 const saved=localStorage.getItem('neon-grid-server');if(saved)$('#serverUrl').value=saved;$('#createRoom').onclick=()=>connectRoom(true);$('#joinRoom').onclick=()=>connectRoom(false);$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#code').textContent);toast('Código copiado')}catch{toast('No se pudo copiar')}};
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=performance.now()*.001;
-if(state==='race'){updatePlayer(dt);updateRivals(dt);updateLap();updateHud();updateCamera(dt)}else if(state==='countdown'||state==='paused'){updateCamera(dt*.25)}else{camera.position.x=Math.sin(t*.12)*7;camera.position.y=20+Math.sin(t*.2)*2;camera.position.z=RZ+70;camera.lookAt(0,0,0);camera.fov=THREE.MathUtils.lerp(camera.fov,65,dt*2);camera.updateProjectionMatrix();playerCar.rotation.y=Math.sin(t*.3)*.035;playerCar.position.y=Math.sin(t*2)*.035}
+if(state==='race'){updatePlayer(dt);updateRivals(dt);updateObstacles(dt);updateLap();updateHud();updateCamera(dt)}else if(state==='countdown'||state==='paused'){updateCamera(dt*.25)}else{camera.position.x=Math.sin(t*.12)*7;camera.position.y=20+Math.sin(t*.2)*2;camera.position.z=RZ+70;camera.lookAt(0,0,0);camera.fov=THREE.MathUtils.lerp(camera.fov,65,dt*2);camera.updateProjectionMatrix();playerCar.rotation.y=Math.sin(t*.3)*.035;playerCar.position.y=Math.sin(t*2)*.035}
 renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.15:1.6));renderer.setSize(innerWidth,innerHeight)});
 </script>
