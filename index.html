@@ -229,8 +229,13 @@ if(boost&&speed>100&&nitro>0)camera.fov=THREE.MathUtils.lerp(camera.fov,72,dt*3)
 if(networkRoom){networkRoom.send('input',{steer,throttle:accel?1:0,brake:brake?1:0});}
 }
 function updateRivals(dt){for(const r of rivals){const target=mode==='arcade'?r.speed:r.speed*.82;r.progress+=(target/3.6)/Math.sqrt((RX*Math.cos(r.progress))**2+(RZ*Math.sin(r.progress))**2)*dt*r.skill;poseCar(r.car,r.progress,r.lane);r.car.rotation.y+=Math.sin(performance.now()*.001+r.progress)*.008}
-position=1+rivals.filter(r=>r.progress>progress).length;$('#positionReadout').textContent=position+(position===1?'ST':position===2?'ND':position===3?'RD':'TH');
+position=1+rivals.filter(r=>r.progress>progress).length;$('#positionReadout').textContent=position+(position===1?'ST':position===2?'ND':position===3?'RD':'TH');updateStandings();
 const playerAngle=(progress%(Math.PI*2));for(const r of rivals){let d=Math.abs(((r.progress-playerAngle+Math.PI*3)%(Math.PI*2))-Math.PI);if(d<.035&&Math.abs((r.lane||0)-(playerCar.userData.lane||0))<2.1){speed=Math.max(0,speed-20);playerCar.userData.lane=clamp((playerCar.userData.lane||0)+(playerCar.position.x<r.car.position.x?-1:1)*.5,-5,5);}}
+}
+function updateStandings(){
+ const field=[{name:'YOU',progress,lane:playerCar.userData.lane||0,color:'#18c5ed',me:true},...rivals.map(r=>({name:r.name,progress:r.progress,lane:r.lane,color:'#'+aiColors[rivals.indexOf(r)].toString(16).padStart(6,'0')}))].sort((a,b)=>b.progress-a.progress);
+ const rows=$('#leaderRows');if(rows)rows.innerHTML=field.map((r,i)=>{const gap=i===0?'LEAD':'+'+Math.abs(field[0].progress-r.progress).toFixed(2);return '<div class="leader-row '+(r.me?'me':'')+'"><span class="rank">'+(i+1)+'</span><i class="car-dot" style="--car:'+r.color+'"></i><span>'+r.name+'</span><span class="gap">'+gap+'</span></div>'}).join('');
+ const p=$('#mapPlayer');if(p){const a=progress%(Math.PI*2);p.setAttribute('cx',(80+58*Math.sin(a)).toFixed(1));p.setAttribute('cy',(75+55*Math.cos(a)).toFixed(1))}
 }
 function updateLap(){const completed=Math.floor(progress/(Math.PI*2));if(completed>lap){lap=completed;if(lap>=3){finishRace();return}toast('VUELTA '+(lap+1)+' / 03');$('#lapReadout').textContent=(lap+1)+'/3';}}
 function updateCamera(dt){const tangent=getPathTangent(progress);const behind=tangent.clone().multiplyScalar(-15);const target=playerCar.position.clone().add(behind).add(new THREE.Vector3(0,7.5,0));camera.position.lerp(target,1-Math.pow(.001,dt));const look=playerCar.position.clone().add(tangent.clone().multiplyScalar(11)).add(new THREE.Vector3(0,1.1,0));camera.lookAt(look);camera.updateProjectionMatrix()}
