@@ -222,47 +222,94 @@ function makeKerbTexture(){const c=document.createElement('canvas');c.width=256;
 const asphaltTexture=makeAsphaltTexture(),kerbTexture=makeKerbTexture();
 const mats={asphalt:new THREE.MeshStandardMaterial({color:0xffffff,map:asphaltTexture,roughness:.96,bumpMap:asphaltTexture,bumpScale:.055}),ground:new THREE.MeshStandardMaterial({color:0x101619,roughness:1}),white:new THREE.MeshBasicMaterial({color:0xe8e4d9}),acid:new THREE.MeshBasicMaterial({color:0xd8ff3e}),cyan:new THREE.MeshBasicMaterial({color:0x45dfff}),kerb:new THREE.MeshStandardMaterial({color:0xffffff,map:kerbTexture,roughness:.82}),barrier:new THREE.MeshStandardMaterial({color:0x596875,metalness:.55,roughness:.45})};
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),mats.ground);ground.rotation.x=-Math.PI/2;ground.position.y=-.55;ground.receiveShadow=true;scene.add(ground);
-let RX=83,RZ=53,ROAD=13,SEG=280;
+let RX=83,RZ=53,ROAD=13,SEG=520,trackCurve=null;
 const TRACKS=[
- {id:'coast',name:'NEON COASTLINE',region:'PACIFIC MEGACITY',tag:'NIGHT / CITY',rx:83,rz:53,road:13,ground:0x101619,fog:0x07111b,sky:0x07111b,accent:0xd8ff3e,secondary:0x45dfff,buildings:true},
- {id:'desert',name:'SCORCHING DUNES',region:'ATACAMA DESERT',tag:'SUNSET / DESERT',rx:96,rz:43,road:14,ground:0x4b3325,fog:0x8a5230,sky:0x8a5230,accent:0xffc05a,secondary:0xff7045,buildings:false},
- {id:'alpine',name:'FROSTBITE PASS',region:'ALPINE SUMMIT',tag:'SNOW / MOUNTAIN',rx:70,rz:62,road:12,ground:0x34434d,fog:0x102333,sky:0x102333,accent:0x8deaff,secondary:0xbedcff,buildings:false},
- {id:'harbor',name:'HARBOR AFTERDARK',region:'NEON INDUSTRIAL PORT',tag:'RAIN / HARBOR',rx:88,rz:48,road:15,ground:0x17252a,fog:0x061a20,sky:0x061a20,accent:0x42f5c5,secondary:0xff9a58,buildings:true},
- {id:'volcanic',name:'VOLCANIC RIFT',region:'ISLA DEL FUEGO',tag:'LAVA / NIGHT',rx:92,rz:57,road:13,ground:0x171313,fog:0x29120f,sky:0x29120f,accent:0xff5b36,secondary:0xffb34e,buildings:false}
+ {id:'coast',name:'NEON COASTLINE',region:'PACIFIC MEGACITY',tag:'NIGHT / CITY',rx:83,rz:53,road:14,ground:0x15191d,fog:0x07111b,sky:0x07111b,accent:0xd8ff3e,secondary:0x45dfff,kind:'city',points:[[0,-82],[34,-79],[58,-65],[72,-42],[70,-20],[57,-7],[72,12],[68,34],[51,51],[27,56],[8,47],[-10,62],[-38,60],[-62,43],[-75,18],[-66,-5],[-78,-31],[-58,-57],[-30,-73]]},
+ {id:'desert',name:'SCORCHING DUNES',region:'ATACAMA DESERT',tag:'SUNSET / DESERT',rx:96,rz:43,road:15,ground:0x5a4635,fog:0x805438,sky:0x9a6545,accent:0xffc05a,secondary:0xff7045,kind:'desert',points:[[0,-91],[35,-86],[67,-68],[82,-42],[73,-21],[45,-12],[36,4],[65,21],[79,45],[62,67],[30,76],[3,62],[-22,75],[-55,65],[-79,43],[-68,18],[-49,2],[-66,-26],[-48,-60],[-20,-83]]},
+ {id:'alpine',name:'FROSTBITE PASS',region:'ALPINE SUMMIT',tag:'SNOW / MOUNTAIN',rx:70,rz:62,road:13,ground:0x52616b,fog:0x263b4b,sky:0x263b4b,accent:0x8deaff,secondary:0xbedcff,kind:'alpine',points:[[0,-78],[24,-72],[47,-57],[57,-34],[48,-16],[63,1],[56,23],[38,40],[15,48],[4,34],[-13,52],[-38,47],[-57,27],[-50,5],[-65,-15],[-48,-39],[-28,-61]]},
+ {id:'harbor',name:'HARBOR AFTERDARK',region:'NEON INDUSTRIAL PORT',tag:'RAIN / HARBOR',rx:88,rz:48,road:16,ground:0x263337,fog:0x0b252b,sky:0x0b252b,accent:0x42f5c5,secondary:0xff9a58,kind:'harbor',points:[[0,-80],[38,-76],[66,-57],[78,-31],[64,-12],[40,-9],[30,8],[57,25],[76,48],[56,65],[25,62],[4,49],[-18,61],[-48,53],[-70,31],[-64,7],[-78,-17],[-53,-48],[-27,-69]]},
+ {id:'volcanic',name:'VOLCANIC RIFT',region:'ISLA DEL FUEGO',tag:'LAVA / NIGHT',rx:92,rz:57,road:14,ground:0x211b19,fog:0x291b18,sky:0x291b18,accent:0xff5b36,secondary:0xffb34e,kind:'volcanic',points:[[0,-88],[29,-82],[57,-67],[76,-43],[68,-22],[49,-8],[58,12],[80,34],[68,58],[40,72],[14,59],[-7,72],[-35,63],[-61,46],[-76,19],[-63,-5],[-77,-31],[-53,-60],[-23,-80]]}
 ];
 let selectedTrack=0;
 const activeTrack=()=>TRACKS[selectedTrack];
+function rebuildTrackCurve(){
+ const cfg=activeTrack();
+ trackCurve=new THREE.CatmullRomCurve3(cfg.points.map(([x,z])=>new THREE.Vector3(x,0,z)),true,'centripetal',.5);
+ trackCurve.arcLengthDivisions=2400;
+ trackCurve.updateArcLengths();
+}
 function ellipsePoint(a,r=0){
- const wave=selectedTrack===1?Math.sin(a*3)*8:selectedTrack===2?Math.sin(a*2)*11:selectedTrack===3?Math.sin(a*3)*9:selectedTrack===4?Math.sin(a*4)*13:0;
- const waveZ=selectedTrack===1?Math.cos(a*2)*4:selectedTrack===2?Math.cos(a*3)*7:selectedTrack===3?Math.cos(a*4)*6:selectedTrack===4?Math.cos(a*3)*9:0;
- return new THREE.Vector3((RX+r)*Math.sin(a)+wave,0,(RZ+r)*Math.cos(a)+waveZ);
+ const t=((a/(Math.PI*2))%1+1)%1,p=trackCurve.getPointAt(t),tangent=trackCurve.getTangentAt(t);
+ const normal=new THREE.Vector3(tangent.z,0,-tangent.x);
+ return p.addScaledVector(normal,r);
 }
 const trackGroup=new THREE.Group();scene.add(trackGroup);
 function buildTrack(){
- const cfg=activeTrack();RX=cfg.rx;RZ=cfg.rz;ROAD=cfg.road;
- scene.background=new THREE.Color(cfg.sky);scene.fog=new THREE.FogExp2(cfg.fog,.0025);
+ const cfg=activeTrack();RX=cfg.rx;RZ=cfg.rz;ROAD=cfg.road;rebuildTrackCurve();
+ scene.background=new THREE.Color(cfg.sky);scene.fog=new THREE.FogExp2(cfg.fog,.0022);
  mats.ground.color.setHex(cfg.ground);mats.acid.color.setHex(cfg.accent);mats.cyan.color.setHex(cfg.secondary);
  trackGroup.traverse(o=>{if(o.geometry)o.geometry.dispose()});trackGroup.clear();
- const makeRing=(inner,outer,y,material)=>{
+ const makeRing=(inner,outer,y,material,repeat=22)=>{
   const verts=[],uv=[],idx=[];
   for(let i=0;i<=SEG;i++){const a=i/SEG*Math.PI*2;let j=0;
-   for(const r of [inner,outer]){const p=ellipsePoint(a,r);verts.push(p.x,y,p.z);uv.push(i/SEG*14,j++);}
+   for(const r of [inner,outer]){const p=ellipsePoint(a,r);verts.push(p.x,y,p.z);uv.push(i/SEG*repeat,j++);}
    if(i<SEG){const n=i*2;idx.push(n,n+1,n+2,n+1,n+3,n+2)}
   }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;trackGroup.add(mesh);
+  const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;trackGroup.add(mesh);return mesh;
  };
- makeRing(-ROAD/2,ROAD/2,-.12,mats.asphalt);
- makeRing(-ROAD/2-.9,-ROAD/2,.018,mats.kerb);makeRing(ROAD/2,ROAD/2+.9,.018,mats.kerb);
- for(let i=0;i<144;i++){const a=i/144*Math.PI*2,p=ellipsePoint(a);const dash=new THREE.Mesh(new THREE.BoxGeometry(.18,.025,2.1),mats.white);dash.position.set(p.x,.025,p.z);dash.rotation.y=Math.atan2(RX*Math.cos(a),-RZ*Math.sin(a));trackGroup.add(dash)}
- for(const side of [-1,1])for(let i=0;i<180;i++){const a=i/180*Math.PI*2,p=ellipsePoint(a,side*(ROAD/2+1.2));const post=new THREE.Mesh(new THREE.BoxGeometry(.45,1.15,.48),mats.barrier);post.position.set(p.x,.5,p.z);post.rotation.y=-a;trackGroup.add(post);if(i%3===0){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.18,.13,.78),side<0?mats.acid:mats.cyan);lamp.position.set(p.x,1.1,p.z);trackGroup.add(lamp)}}
- if(cfg.buildings){for(let i=0;i<74;i++){const a=Math.random()*Math.PI*2,r=RX+24+Math.random()*68,h=9+Math.random()*34,w=5+Math.random()*12;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(cfg.id==='harbor'?.48:.56+Math.random()*.07,.3,.09+Math.random()*.09),metalness:.4,roughness:.65}));b.position.set(Math.sin(a)*r,h/2-.3,Math.cos(a)*(RZ+24+Math.random()*42));b.castShadow=true;trackGroup.add(b);for(let k=0;k<7;k++){const win=new THREE.Mesh(new THREE.BoxGeometry(.16,.38,.72),Math.random()>.5?mats.cyan:mats.acid);win.position.set(b.position.x-w/2-.1,1.5+k*1.65,b.position.z);trackGroup.add(win)}}}
- else{for(let i=0;i<150;i++){const a=Math.random()*Math.PI*2,r=RX+18+Math.random()*92,x=Math.sin(a)*r,z=Math.cos(a)*(RZ+18+Math.random()*60);if(cfg.id==='desert'){const dune=new THREE.Mesh(new THREE.SphereGeometry(5+Math.random()*13,9,7),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.075+Math.random()*.035,.52,.28+Math.random()*.16),roughness:1}));dune.scale.set(1,.28,1.5);dune.position.set(x,-1,z);trackGroup.add(dune)}else if(cfg.id==='volcanic'){const height=22+Math.random()*48,rock=new THREE.Mesh(new THREE.ConeGeometry(8+Math.random()*17,height,7),new THREE.MeshStandardMaterial({color:0x241c1b,roughness:1,emissive:0x3b1008,emissiveIntensity:.35}));rock.position.set(x,height/2-2,z);trackGroup.add(rock);if(i%8===0){const glow=new THREE.PointLight(0xff542b,22,32);glow.position.set(x,2,z);trackGroup.add(glow)}}else{const peak=new THREE.Mesh(new THREE.ConeGeometry(7+Math.random()*18,22+Math.random()*48,6),new THREE.MeshStandardMaterial({color:0x5a7180,roughness:1}));peak.position.set(x,10,z);trackGroup.add(peak);if(i%3===0){const snow=new THREE.Mesh(new THREE.ConeGeometry(3+Math.random()*8,8+Math.random()*15,6),new THREE.MeshStandardMaterial({color:0xdcecf3,roughness:1}));snow.position.set(x,peak.position.y+peak.geometry.parameters.height*.22,z);trackGroup.add(snow)}}}}
- const gantry=new THREE.Group(),beam=new THREE.Mesh(new THREE.BoxGeometry(ROAD+4,.45,.55),new THREE.MeshStandardMaterial({color:0x111c26,metalness:.7,roughness:.3}));beam.position.y=7;gantry.add(beam);
- for(const x of [-ROAD/2-2,ROAD/2+2]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.55,7,.55),mats.barrier);pillar.position.set(x,3.5,0);gantry.add(pillar)}
+ const runoff=new THREE.MeshStandardMaterial({color:cfg.kind==='desert'?0x8c6542:cfg.kind==='alpine'?0x82939b:cfg.kind==='volcanic'?0x332725:0x41484b,roughness:.98});
+ const shoulder=new THREE.MeshStandardMaterial({color:cfg.kind==='desert'?0xb38a5b:cfg.kind==='alpine'?0xb9c8ce:cfg.kind==='volcanic'?0x49332d:0x343c40,roughness:1});
+ const edge=new THREE.MeshBasicMaterial({color:0xe9e5d9});
+ makeRing(-ROAD/2-5.5,-ROAD/2-.95,-.19,runoff,34);
+ makeRing(ROAD/2+.95,ROAD/2+5.5,-.19,runoff,34);
+ makeRing(-ROAD/2-.95,-ROAD/2-.12,-.095,mats.kerb,44);
+ makeRing(ROAD/2+.12,ROAD/2+.95,-.095,mats.kerb,44);
+ makeRing(-ROAD/2,ROAD/2,-.12,mats.asphalt,38);
+ makeRing(-ROAD/2-.14,-ROAD/2-.02,.005,edge,48);
+ makeRing(ROAD/2+.02,ROAD/2+.14,.005,edge,48);
+ // Continuous safety rails follow the actual racing line instead of a polygon of isolated posts.
+ for(const side of [-1,1]){
+  const pts=[],offset=side*(ROAD/2+5.7);
+  for(let i=0;i<520;i++){const p=ellipsePoint(i/520*Math.PI*2,offset);p.y=.92;pts.push(p)}
+  const railPath=new THREE.CatmullRomCurve3(pts,true,'centripetal',.5);
+  const railMat=new THREE.MeshStandardMaterial({color:cfg.kind==='harbor'?0x75858b:0x77818a,metalness:.72,roughness:.32});
+  const rail=new THREE.Mesh(new THREE.TubeGeometry(railPath,700,.19,7,true),railMat);rail.castShadow=true;trackGroup.add(rail);
+  const lowerPts=pts.map(p=>new THREE.Vector3(p.x,.48,p.z));
+  const lowerPath=new THREE.CatmullRomCurve3(lowerPts,true,'centripetal',.5);
+  trackGroup.add(new THREE.Mesh(new THREE.TubeGeometry(lowerPath,700,.13,6,true),railMat));
+  for(let i=0;i<180;i+=3){const a=i/180*Math.PI*2,p=ellipsePoint(a,offset);const post=new THREE.Mesh(new THREE.BoxGeometry(.16,.94,.18),mats.barrier);post.position.set(p.x,.48,p.z);const t=trackCurve.getTangentAt(i/180);post.rotation.y=Math.atan2(t.x,t.z);trackGroup.add(post)}
+ }
+ // Trackside scenery is placed relative to the circuit's local normal.
+ if(cfg.kind==='city'||cfg.kind==='harbor'){
+  for(let i=0;i<94;i++){
+   const a=i/94*Math.PI*2,side=i%2?1:-1,dist=cfg.kind==='harbor'?17+Math.random()*34:22+Math.random()*60,p=ellipsePoint(a,side*(ROAD/2+dist));
+   const h=cfg.kind==='harbor'?8+Math.random()*23:13+Math.random()*47,w=cfg.kind==='harbor'?8+Math.random()*14:7+Math.random()*15;
+   const material=new THREE.MeshStandardMaterial({color:cfg.kind==='harbor'?0x35464a:new THREE.Color().setHSL(.56+Math.random()*.07,.25,.075+Math.random()*.09),metalness:cfg.kind==='harbor'?.58:.35,roughness:.7});
+   const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w*1.35),material);b.position.set(p.x,h/2-.35,p.z);b.rotation.y=Math.atan2(-p.x,p.z)*.12;b.castShadow=true;trackGroup.add(b);
+   if(cfg.kind==='harbor'&&i%8===0){const crane=new THREE.Group(),mast=new THREE.Mesh(new THREE.BoxGeometry(.7,18,.7),mats.barrier),arm=new THREE.Mesh(new THREE.BoxGeometry(15,.55,.55),mats.barrier);mast.position.y=9;arm.position.set(5,17,0);crane.add(mast,arm);crane.position.set(p.x,0,p.z);trackGroup.add(crane)}
+   if(cfg.kind==='city'&&i%2===0){const windows=new THREE.Mesh(new THREE.BoxGeometry(w*.78,.16,.08),i%4?mats.cyan:mats.acid);windows.position.set(p.x,h*.58,p.z-w*.68);trackGroup.add(windows)}
+  }
+ }else{
+  for(let i=0;i<170;i++){
+   const a=i/170*Math.PI*2,side=i%2?1:-1,dist=18+Math.random()*76,p=ellipsePoint(a,side*(ROAD/2+dist));
+   if(cfg.kind==='desert'){
+    const dune=new THREE.Mesh(new THREE.SphereGeometry(7+Math.random()*18,14,9),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.075+Math.random()*.025,.42,.28+Math.random()*.15),roughness:1}));dune.scale.set(1,.24,1.8);dune.position.set(p.x,-1,p.z);trackGroup.add(dune);
+   }else if(cfg.kind==='volcanic'){
+    const height=25+Math.random()*55,rock=new THREE.Mesh(new THREE.ConeGeometry(9+Math.random()*18,height,7),new THREE.MeshStandardMaterial({color:0x302523,roughness:1,emissive:0x4a160b,emissiveIntensity:.22}));rock.position.set(p.x,height/2-2,p.z);trackGroup.add(rock);
+    if(i%12===0){const fissure=new THREE.Mesh(new THREE.BoxGeometry(2+Math.random()*5,.12,15+Math.random()*22),new THREE.MeshBasicMaterial({color:0xff4d24}));fissure.position.set(p.x,.04,p.z);fissure.rotation.y=Math.random()*Math.PI;trackGroup.add(fissure)}
+   }else{
+    const peak=new THREE.Mesh(new THREE.ConeGeometry(10+Math.random()*23,32+Math.random()*64,7),new THREE.MeshStandardMaterial({color:0x607987,roughness:1}));peak.position.set(p.x,15,p.z);trackGroup.add(peak);
+    const snow=new THREE.Mesh(new THREE.ConeGeometry(5+Math.random()*10,12+Math.random()*19,7),new THREE.MeshStandardMaterial({color:0xdcecf3,roughness:1}));snow.position.set(p.x,peak.position.y+12,p.z);trackGroup.add(snow);
+   }
+  }
+ }
+ const start=ellipsePoint(0),tangent=trackCurve.getTangentAt(0),heading=Math.atan2(tangent.x,tangent.z);
+ const gantry=new THREE.Group(),beam=new THREE.Mesh(new THREE.BoxGeometry(ROAD+4,.5,.65),new THREE.MeshStandardMaterial({color:0x111c26,metalness:.78,roughness:.28}));beam.position.y=7;gantry.add(beam);
+ for(const x of [-ROAD/2-2,ROAD/2+2]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.58,7,.58),mats.barrier);pillar.position.set(x,3.5,0);gantry.add(pillar)}
  for(let i=0;i<12;i++){const light=new THREE.Mesh(new THREE.BoxGeometry(.42,.22,.3),i%2?mats.acid:mats.cyan);light.position.set(-5.5+i,6.65,0);gantry.add(light)}
- gantry.position.set(0,0,RZ);trackGroup.add(gantry);
- const stripe=new THREE.Mesh(new THREE.BoxGeometry(ROAD,.045,1.3),mats.white);stripe.position.set(0,.025,RZ);trackGroup.add(stripe);
+ gantry.position.copy(start);gantry.position.y=0;gantry.rotation.y=heading;trackGroup.add(gantry);
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(ROAD,.045,1.5),mats.white);stripe.position.copy(start);stripe.position.y=.025;stripe.rotation.y=heading;trackGroup.add(stripe);
  $('#trackName').textContent=cfg.name;$('#trackRegion').textContent=cfg.region;$('#trackTag').textContent=cfg.tag;
  $('#trackNumber').textContent=String(selectedTrack+1).padStart(2,'0')+' / 05';$('#trackMini').textContent=String(selectedTrack+1).padStart(2,'0');$('#mobileTrackName').textContent=cfg.name.split(' ')[0];
  document.querySelectorAll('[data-track]').forEach(el=>el.classList.toggle('active',Number(el.dataset.track)===selectedTrack));
