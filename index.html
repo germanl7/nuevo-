@@ -489,7 +489,10 @@ const TRACKS=[
  {id:'desert',name:'SCORCHING DUNES',region:'ATACAMA DESERT',tag:'SUNSET / DESERT',rx:96,rz:43,road:15,ground:0x5a4635,fog:0x805438,sky:0x9a6545,accent:0xffc05a,secondary:0xff7045,kind:'desert',points:[[0,-91],[35,-86],[67,-68],[82,-42],[73,-21],[45,-12],[36,4],[65,21],[79,45],[62,67],[30,76],[3,62],[-22,75],[-55,65],[-79,43],[-68,18],[-49,2],[-66,-26],[-48,-60],[-20,-83]]},
  {id:'alpine',name:'FROSTBITE PASS',region:'ALPINE SUMMIT',tag:'SNOW / MOUNTAIN',rx:70,rz:62,road:13,ground:0x52616b,fog:0x263b4b,sky:0x263b4b,accent:0x8deaff,secondary:0xbedcff,kind:'alpine',points:[[0,-78],[24,-72],[47,-57],[57,-34],[48,-16],[63,1],[56,23],[38,40],[15,48],[4,34],[-13,52],[-38,47],[-57,27],[-50,5],[-65,-15],[-48,-39],[-28,-61]]},
  {id:'harbor',name:'HARBOR AFTERDARK',region:'NEON INDUSTRIAL PORT',tag:'RAIN / HARBOR',rx:88,rz:48,road:16,ground:0x263337,fog:0x0b252b,sky:0x0b252b,accent:0x42f5c5,secondary:0xff9a58,kind:'harbor',points:[[0,-80],[38,-76],[66,-57],[78,-31],[64,-12],[40,-9],[30,8],[57,25],[76,48],[56,65],[25,62],[4,49],[-18,61],[-48,53],[-70,31],[-64,7],[-78,-17],[-53,-48],[-27,-69]]},
- {id:'volcanic',name:'VOLCANIC RIFT',region:'ISLA DEL FUEGO',tag:'LAVA / NIGHT',rx:92,rz:57,road:14,ground:0x211b19,fog:0x291b18,sky:0x291b18,accent:0xff5b36,secondary:0xffb34e,kind:'volcanic',points:[[0,-88],[29,-82],[57,-67],[76,-43],[68,-22],[49,-8],[58,12],[80,34],[68,58],[40,72],[14,59],[-7,72],[-35,63],[-61,46],[-76,19],[-63,-5],[-77,-31],[-53,-60],[-23,-80]]}
+ {id:'volcanic',name:'VOLCANIC RIFT',region:'ISLA DEL FUEGO',tag:'LAVA / NIGHT',rx:92,rz:57,road:14,ground:0x211b19,fog:0x291b18,sky:0x291b18,accent:0xff5b36,secondary:0xffb34e,kind:'volcanic',points:[[0,-88],[29,-82],[57,-67],[76,-43],[68,-22],[49,-8],[58,12],[80,34],[68,58],[40,72],[14,59],[-7,72],[-35,63],[-61,46],[-76,19],[-63,-5],[-77,-31],[-53,-60],[-23,-80]]},
+ {id:'sugar',name:'SUGAR RUSH',region:'CANDY KINGDOM',tag:'CANDY / DAYLIGHT',rx:82,rz:57,road:15,ground:0x8e6384,fog:0xe8a8c5,sky:0x8eaccb,accent:0xff58b7,secondary:0x66f2e4,kind:'candy',points:[[0,-84],[34,-79],[62,-59],[70,-30],[58,-8],[75,15],[65,44],[39,61],[13,50],[-9,69],[-39,59],[-67,39],[-73,9],[-56,-16],[-68,-45],[-39,-72]]},
+ {id:'orbit',name:'ORBITAL RUN',region:'DEEP SPACE STATION',tag:'SPACE / ZERO GRAVITY',rx:94,rz:51,road:14,ground:0x11182c,fog:0x070a1e,sky:0x050817,accent:0x9b7cff,secondary:0x39e7ff,kind:'space',points:[[0,-90],[39,-81],[69,-57],[80,-25],[63,-5],[73,21],[58,49],[31,60],[7,48],[-15,65],[-48,56],[-77,33],[-69,3],[-82,-27],[-53,-58],[-21,-82]]},
+ {id:'block',name:'BLOCK CITY',region:'PIXEL METROPOLIS',tag:'BLOCK / NEON',rx:86,rz:59,road:16,ground:0x26354a,fog:0x172b46,sky:0x101d35,accent:0x8dff5b,secondary:0xffc34d,kind:'block',points:[[0,-88],[31,-85],[60,-62],[74,-35],[62,-13],[78,12],[72,40],[45,61],[17,52],[-4,72],[-36,66],[-65,43],[-75,13],[-58,-14],[-71,-43],[-42,-73]]}
 ];
 let selectedTrack=0;
 const activeTrack=()=>TRACKS[selectedTrack];
@@ -559,6 +562,16 @@ function buildTrack(){
    }else if(cfg.kind==='volcanic'){
     const height=25+Math.random()*55,rock=new THREE.Mesh(new THREE.ConeGeometry(9+Math.random()*18,height,7),new THREE.MeshStandardMaterial({color:0x302523,roughness:1,emissive:0x4a160b,emissiveIntensity:.22}));rock.position.set(p.x,height/2-2,p.z);trackGroup.add(rock);
     if(i%12===0){const fissure=new THREE.Mesh(new THREE.BoxGeometry(2+Math.random()*5,.12,15+Math.random()*22),new THREE.MeshBasicMaterial({color:0xff4d24}));fissure.position.set(p.x,.04,p.z);fissure.rotation.y=Math.random()*Math.PI;trackGroup.add(fissure)}
+   }else if(cfg.kind==='candy'){
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,10+Math.random()*8,10),new THREE.MeshStandardMaterial({color:i%2?0xff77bb:0x5be7d7,roughness:.38}));pole.position.set(p.x,5,p.z);trackGroup.add(pole);
+    const sweet=new THREE.Mesh(new THREE.TorusKnotGeometry(2.1,.55,72,10,2,3),new THREE.MeshStandardMaterial({color:i%2?0xffe27a:0xffffff,metalness:.12,roughness:.3}));sweet.position.set(p.x,12,p.z);sweet.rotation.x=Math.PI/2;trackGroup.add(sweet);
+    if(i%4===0){const lollipop=new THREE.Mesh(new THREE.SphereGeometry(4,20,14),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(Math.random(),.78,.62),roughness:.3}));lollipop.position.set(p.x,10,p.z);trackGroup.add(lollipop)}
+   }else if(cfg.kind==='space'){
+    const tower=new THREE.Mesh(new THREE.CylinderGeometry(2+Math.random()*3,3+Math.random()*4,18+Math.random()*30,8),new THREE.MeshStandardMaterial({color:0x26314c,metalness:.75,roughness:.28,emissive:0x211d55,emissiveIntensity:.4}));tower.position.set(p.x,10,p.z);trackGroup.add(tower);
+    if(i%3===0){const ring=new THREE.Mesh(new THREE.TorusGeometry(7+Math.random()*5,.28,8,48),new THREE.MeshBasicMaterial({color:i%2?0x9b7cff:0x39e7ff}));ring.position.set(p.x,12,p.z);ring.rotation.x=Math.PI/2;trackGroup.add(ring)}
+   }else if(cfg.kind==='block'){
+    const h=10+Math.random()*38,w=8+Math.random()*12,block=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),new THREE.MeshStandardMaterial({color:[0x3d6580,0x557c59,0x78618e,0x9b7048][i%4],roughness:.75}));block.position.set(p.x,h/2,p.z);block.rotation.y=Math.round(Math.random()*3)*Math.PI/2;trackGroup.add(block);
+    if(i%3===0){const cube=new THREE.Mesh(new THREE.BoxGeometry(3,3,3),new THREE.MeshBasicMaterial({color:cfg.accent}));cube.position.set(p.x,h+2,p.z);trackGroup.add(cube)}
    }else{
     const peak=new THREE.Mesh(new THREE.ConeGeometry(10+Math.random()*23,32+Math.random()*64,7),new THREE.MeshStandardMaterial({color:0x607987,roughness:1}));peak.position.set(p.x,15,p.z);trackGroup.add(peak);
     const snow=new THREE.Mesh(new THREE.ConeGeometry(5+Math.random()*10,12+Math.random()*19,7),new THREE.MeshStandardMaterial({color:0xdcecf3,roughness:1}));snow.position.set(p.x,peak.position.y+12,p.z);trackGroup.add(snow);
@@ -572,7 +585,7 @@ function buildTrack(){
  gantry.position.copy(start);gantry.position.y=0;gantry.rotation.y=heading;trackGroup.add(gantry);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(ROAD,.045,1.5),mats.white);stripe.position.copy(start);stripe.position.y=.025;stripe.rotation.y=heading;trackGroup.add(stripe);
  $('#trackName').textContent=cfg.name;$('#trackRegion').textContent=cfg.region;$('#trackTag').textContent=cfg.tag;
- $('#trackNumber').textContent=String(selectedTrack+1).padStart(2,'0')+' / 05';$('#trackMini').textContent=String(selectedTrack+1).padStart(2,'0');$('#mobileTrackName').textContent=cfg.name.split(' ')[0];
+ $('#trackNumber').textContent=String(selectedTrack+1).padStart(2,'0')+' / '+String(TRACKS.length).padStart(2,'0');$('#trackMini').textContent=String(selectedTrack+1).padStart(2,'0');$('#mobileTrackName').textContent=cfg.name.split(' ')[0];
  document.querySelectorAll('[data-track]').forEach(el=>el.classList.toggle('active',Number(el.dataset.track)===selectedTrack));
 }
 buildTrack();
@@ -836,7 +849,7 @@ const worldTrackMeta=[
  ['SCORCHING DUNES','ATACAMA DESERT','SUNSET / DESERT','#a85a2c','DUNAS · ATARDECER'],
  ['FROSTBITE PASS','ALPINE SUMMIT','SNOW / MOUNTAIN','#497d9b','MONTAÑA · NIEVE'],
  ['HARBOR AFTERDARK','NEON INDUSTRIAL PORT','RAIN / HARBOR','#168b78','PUERTO · LLUVIA'],
- ['VOLCANIC RIFT','ISLA DEL FUEGO','LAVA / NIGHT','#a83b25','VOLCÁN · LAVA']
+ ['VOLCANIC RIFT','ISLA DEL FUEGO','LAVA / NIGHT','#a83b25','VOLCÁN · LAVA'],\n ['SUGAR RUSH','CANDY KINGDOM','CANDY / DAYLIGHT','#d64e9b','DULCES · COLORES'],\n ['ORBITAL RUN','DEEP SPACE STATION','SPACE / ZERO GRAVITY','#7158c8','ESTACIÓN ESPACIAL · ÓRBITA'],\n ['BLOCK CITY','PIXEL METROPOLIS','BLOCK / NEON','#62a948','CIUDAD DE BLOQUES · NEÓN']
 ];
 function updateWorldStats(){
  $('#worldWallet').textContent='◈ '+career.cash.toLocaleString('es-CO')+' CR';
