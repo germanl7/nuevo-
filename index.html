@@ -400,6 +400,9 @@ button,a{ -webkit-tap-highlight-color:transparent }
 #scene,#scene canvas{touch-action:pan-y}
 #worldUI{min-height:100svh}
 .world-top{gap:12px}
+.install-game{display:none;min-height:34px;padding:7px 10px;border:1px solid #d8ff3e66;background:#d8ff3e12;color:#d8ff3e;font-size:8px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.install-game.ready{display:block}
+@media(max-width:700px){.install-game{font-size:7px;padding:6px 7px;min-height:30px}.world-wallet{font-size:9px}}
 .world-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .world-nav::-webkit-scrollbar{display:none}
 .world-page{overscroll-behavior:contain}
@@ -544,7 +547,7 @@ button,a{ -webkit-tap-highlight-color:transparent }
 <div id="worldUI">
  <header class="world-top"><div class="world-logo">RACE <b>MASTER 3D</b><small style="display:block;font:700 7px 'DM Sans';letter-spacing:3px;color:#8294a6;margin-top:3px">WORLD RACING LEAGUE</small></div>
  <nav class="world-nav"><button data-page="home" class="active">INICIO</button><button data-page="garage">GARAJE</button><button data-page="tracks">CIRCUITOS</button><button data-page="career">MI CARRERA</button></nav>
- <div class="world-wallet" id="worldWallet">◈ 2.500 CR</div></header>
+ <button class="install-game" id="installGame" type="button" aria-label="Instalar juego">＋ INSTALAR</button><div class="world-wallet" id="worldWallet">◈ 2.500 CR</div></header>
  <section class="world-page active" id="worldHome"><div class="world-home"><div><div class="world-kicker">WORLD SERIES / TEMPORADA 01</div><h1>OWN THE<span>STREETS</span><em style="font-style:normal;color:#d8ff3e"> TONIGHT.</em></h1><p>Cuatro pilotos. Tres vueltas. Una sola línea de meta. Construye tu máquina, domina ocho escenarios y escala hasta el desafío del Titán.</p><div class="world-cta"><button class="world-primary" id="worldPlay">▶　INICIAR CARRERA</button><button class="world-secondary" id="worldFriends">＋　SALA PRIVADA</button></div></div><aside class="world-feature"><div class="world-kicker">EVENTO DESTACADO</div><div class="feature-num">08</div><h2 id="worldFeatureTrack">NEON COASTLINE</h2><p id="worldFeatureDesc">Circuito urbano nocturno · curvas rápidas · ciudad costera.</p><button id="worldChooseTrack">EXPLORAR CIRCUITOS　↗</button></aside></div></section>
  <section class="world-page" id="worldGarage"><div class="world-garage-host" id="worldGarageHost"></div></section>
  <section class="world-page" id="worldTracks"><div class="world-heading"><div><div class="world-kicker">RACING DESTINATIONS / 08 LOCATIONS</div><h2>ELIGE TU CIRCUITO</h2></div><p>Cada trazado cambia el entorno, la visibilidad y el ritmo de carrera. Selecciona el escenario antes de salir a pista.</p></div><div class="world-track-grid" id="worldTrackGrid"></div><div class="world-track-footer"><div><small style="color:#8fa2b5;font-size:8px;letter-spacing:2px">CIRCUITO SELECCIONADO</small><strong id="worldSelectedTrack">01 / NEON COASTLINE</strong></div><button id="worldTrackPlay">CORRER EN ESTE CIRCUITO　↗</button></div></section>
@@ -988,6 +991,11 @@ $('#play').onclick=()=>{bossMode=false;beginRace()};$('#raceAgain').onclick=begi
 $('#backMenu').onclick=()=>{worldUI.style.display='flex';disconnectOnline();state='menu';countToken++;$('#countdown').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');$('#finish').classList.remove('show');$('#raceHud').classList.remove('active');$('#scene').classList.remove('racing');$('#menu').style.display='flex';camera.fov=65;camera.updateProjectionMatrix();};
 $('#friends').onclick=()=>$('#modal').classList.add('show');$('#close').onclick=()=>$('#modal').classList.remove('show');$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('show')};
 document.querySelectorAll('[data-hold]').forEach(btn=>{const key=btn.dataset.hold;btn.addEventListener('contextmenu',e=>e.preventDefault());btn.addEventListener('pointerdown',e=>{e.preventDefault();touch[key]=true;try{btn.setPointerCapture(e.pointerId)}catch{}if(navigator.vibrate)navigator.vibrate(8)});['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>touch[key]=false))});
+let installPrompt=null;
+const installButton=$('#installGame');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installButton?.classList.add('ready')});
+window.addEventListener('appinstalled',()=>{installPrompt=null;installButton?.classList.remove('ready');toast('RACE MASTER 3D instalado en tu teléfono')});
+installButton?.addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;if(choice?.outcome==='accepted')installButton.classList.remove('ready');installPrompt=null}else toast('Abre el menú del navegador y elige “Instalar aplicación” o “Añadir a pantalla de inicio”')});
 const fullscreenButton=$('#fullscreenRace');
 fullscreenButton?.addEventListener('click',async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen?.();try{await screen.orientation?.lock?.('landscape')}catch{}}else await document.exitFullscreen?.()}catch{toast('La pantalla completa no está disponible en este navegador')}});
 document.addEventListener('fullscreenchange',()=>{if(fullscreenButton)fullscreenButton.textContent=document.fullscreenElement?'⤢':'⛶'});
