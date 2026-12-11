@@ -1,37 +1,76 @@
-import { Server } from "colyseus";
+import { createServer } from "node:http";
+import { Server, Room } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { Room } from "colyseus";
+import { Schema, MapSchema, defineTypes } from "@colyseus/schema";
+
+class Player extends Schema {
+  constructor(name = "Piloto") {
+    super();
+    this.name = name;
+    this.x = 0;
+    this.z = 0;
+    this.steer = 0;
+    this.throttle = 0;
+    this.brake = 0;
+    this.ready = false;
+  }
+}
+defineTypes(Player, {
+  name: "string", x: "number", z: "number",
+  steer: "number", throttle: "number", brake: "number", ready: "boolean"
+});
+
+class RaceState extends Schema {
+  constructor() {
+    super();
+    this.phase = "waiting";
+    this.players = new MapSchema();
+  }
+}
+defineTypes(RaceState, { phase: "string", players: { map: Player } });
 
 class RaceRoom extends Room {
   maxClients = 8;
+
   onCreate() {
-    this.setState({ phase: "waiting", players: {} });
+    this.setState(new RaceState());
     this.onMessage("ready", (client) => {
-      const player = this.state.players[client.sessionId];
+      const player = this.state.players.get(client.sessionId);
       if (player) player.ready = true;
-      const allReady = this.clients.length > 1 && this.clients.every(c => this.state.players[c.sessionId]?.ready);
-      if (allReady) this.setState({ ...this.state, phase: "countdown" });
+      const allReady = this.clients.length > 1 &&
+        this.clients.every(c => this.state.players.get(c.sessionId)?.ready);
+      if (allReady) this.state.phase = "countdown";
     });
-    this.onMessage("input", (client, input) => {
-      const p = this.state.players[client.sessionId];
-      if (!p) return;
-      // Only accept bounded control input; never trust client-supplied race results.
-      p.steer = Math.max(-1, Math.min(1, Number(input?.steer) || 0));
-      p.throttle = Math.max(0, Math.min(1, Number(input?.throttle) || 0));
-      p.brake = Math.max(0, Math.min(1, Number(input?.brake) || 0));
+    this.onMessage("input", (client, input = {}) => {
+      const player = this.state.players.get(client.sessionId);
+      if (!player) return;
+      // Bound input values; race outcomes must be calculated by the server.
+      player.steer = clamp(input.steer, -1, 1);
+      player.throttle = clamp(input.throttle, 0, 1);
+      player.brake = clamp(input.brake, 0, 1);
     });
   }
-  onJoin(client, options) {
-    this.state.players[client.sessionId] = {
-      name: typeof options?.name === "string" ? options.name.slice(0, 16) : "Piloto",
-      x: 0, z: 0, steer: 0, throttle: 0, brake: 0, ready: false
-    };
+
+  onJoin(client, options = {}) {
+    const safeName = typeof options.name === "string" ? options.name.trim().slice(0, 16) : "";
+    this.state.players.set(client.sessionId, new Player(safeName || "Piloto"));
   }
+
   onLeave(client) {
-    delete this.state.players[client.sessionId];
+    this.state.players.delete(client.sessionId);
   }
 }
+
+function clamp(value, min, max) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.max(min, Math.min(max, number)) : 0;
+}
+
 const port = Number(process.env.PORT || 2567);
-const gameServer = new Server({ transport: new WebSocketTransport({ server: undefined }) });
+const httpServer = createServer();
+const gameServer = new Server({
+  transport: new WebSocketTransport({ server: httpServer })
+});
 gameServer.define("race", RaceRoom);
-gameServer.listen(port).then(() => console.log(`NEON GRID server listening on ${port}`));
+await gameServer.listen(port);
+console.log(`NEON GRID multiplayer server listening on ${port}`);
