@@ -4,8 +4,9 @@ NEON GRID is a browser-based 3D racing game prototype built with Three.js. The f
 
 ## Game features
 
-- 3D oval circuit with textured asphalt, red/white kerbs, safety barriers, city scenery and a start/finish gantry.
+- Five selectable 3D circuits with distinct curved layouts and environments: Neon Coastline (night city), Scorching Dunes (desert), Frostbite Pass (snowy mountains), Harbor Afterdark (industrial port), and Volcanic Rift (lava-lit volcanic island). Each rebuilds its road, kerbs, barriers, scenery, lighting and color palette.
 - Three imported sports-car models, with a garage selector and different AI vehicles.
+- Circuit selection in the desktop garage and one-tap circuit cycling on mobile. AI and player driving follow each track's curved geometry. Online rooms currently use Neon Coastline so every connected driver stays on the same layout.
 - Arcade Rush and Pro Sim driving profiles.
 - Chase camera, dynamic field of view, speedometer, lap/time/position HUD, live standings and circuit minimap.
 - Five AI opponents in solo races.
