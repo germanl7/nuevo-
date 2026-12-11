@@ -605,7 +605,7 @@ const isTouchDevice=matchMedia('(pointer:coarse)').matches;
 const renderer=new THREE.WebGLRenderer({antialias:!isTouchDevice,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,isTouchDevice?1.05:1.6));
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=!isTouchDevice;
+renderer.shadowMap.enabled=!isTouchDevice;renderer.shadowMap.autoUpdate=!isTouchDevice;renderer.info.autoReset=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -623,17 +623,31 @@ const mats={asphalt:new THREE.MeshStandardMaterial({color:0xffffff,map:asphaltTe
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),mats.ground);ground.rotation.x=-Math.PI/2;ground.position.y=-.55;ground.receiveShadow=true;scene.add(ground);
 let RX=83,RZ=53,ROAD=13,SEG=520,trackCurve=null;
 const TRACKS=[
- {id:'coast',name:'NEON COASTLINE',region:'PACIFIC MEGACITY',tag:'NIGHT / CITY',rx:83,rz:53,road:14,ground:0x15191d,fog:0x07111b,sky:0x07111b,accent:0xd8ff3e,secondary:0x45dfff,kind:'city',points:[[0,-82],[34,-79],[58,-65],[72,-42],[70,-20],[57,-7],[72,12],[68,34],[51,51],[27,56],[8,47],[-10,62],[-38,60],[-62,43],[-75,18],[-66,-5],[-78,-31],[-58,-57],[-30,-73]]},
- {id:'desert',name:'SCORCHING DUNES',region:'ATACAMA DESERT',tag:'SUNSET / DESERT',rx:96,rz:43,road:15,ground:0x5a4635,fog:0x805438,sky:0x9a6545,accent:0xffc05a,secondary:0xff7045,kind:'desert',points:[[0,-91],[35,-86],[67,-68],[82,-42],[73,-21],[45,-12],[36,4],[65,21],[79,45],[62,67],[30,76],[3,62],[-22,75],[-55,65],[-79,43],[-68,18],[-49,2],[-66,-26],[-48,-60],[-20,-83]]},
- {id:'alpine',name:'FROSTBITE PASS',region:'ALPINE SUMMIT',tag:'SNOW / MOUNTAIN',rx:70,rz:62,road:13,ground:0x52616b,fog:0x263b4b,sky:0x263b4b,accent:0x8deaff,secondary:0xbedcff,kind:'alpine',points:[[0,-78],[24,-72],[47,-57],[57,-34],[48,-16],[63,1],[56,23],[38,40],[15,48],[4,34],[-13,52],[-38,47],[-57,27],[-50,5],[-65,-15],[-48,-39],[-28,-61]]},
- {id:'harbor',name:'HARBOR AFTERDARK',region:'NEON INDUSTRIAL PORT',tag:'RAIN / HARBOR',rx:88,rz:48,road:16,ground:0x263337,fog:0x0b252b,sky:0x0b252b,accent:0x42f5c5,secondary:0xff9a58,kind:'harbor',points:[[0,-80],[38,-76],[66,-57],[78,-31],[64,-12],[40,-9],[30,8],[57,25],[76,48],[56,65],[25,62],[4,49],[-18,61],[-48,53],[-70,31],[-64,7],[-78,-17],[-53,-48],[-27,-69]]},
- {id:'volcanic',name:'VOLCANIC RIFT',region:'ISLA DEL FUEGO',tag:'LAVA / NIGHT',rx:92,rz:57,road:14,ground:0x211b19,fog:0x291b18,sky:0x291b18,accent:0xff5b36,secondary:0xffb34e,kind:'volcanic',points:[[0,-88],[29,-82],[57,-67],[76,-43],[68,-22],[49,-8],[58,12],[80,34],[68,58],[40,72],[14,59],[-7,72],[-35,63],[-61,46],[-76,19],[-63,-5],[-77,-31],[-53,-60],[-23,-80]]},
- {id:'sugar',name:'SUGAR RUSH',region:'CANDY KINGDOM',tag:'CANDY / DAYLIGHT',rx:82,rz:57,road:15,ground:0x8e6384,fog:0xe8a8c5,sky:0x8eaccb,accent:0xff58b7,secondary:0x66f2e4,kind:'candy',points:[[0,-84],[34,-79],[62,-59],[70,-30],[58,-8],[75,15],[65,44],[39,61],[13,50],[-9,69],[-39,59],[-67,39],[-73,9],[-56,-16],[-68,-45],[-39,-72]]},
- {id:'orbit',name:'ORBITAL RUN',region:'DEEP SPACE STATION',tag:'SPACE / ZERO GRAVITY',rx:94,rz:51,road:14,ground:0x11182c,fog:0x070a1e,sky:0x050817,accent:0x9b7cff,secondary:0x39e7ff,kind:'space',points:[[0,-90],[39,-81],[69,-57],[80,-25],[63,-5],[73,21],[58,49],[31,60],[7,48],[-15,65],[-48,56],[-77,33],[-69,3],[-82,-27],[-53,-58],[-21,-82]]},
- {id:'block',name:'BLOCK CITY',region:'PIXEL METROPOLIS',tag:'BLOCK / NEON',rx:86,rz:59,road:16,ground:0x26354a,fog:0x172b46,sky:0x101d35,accent:0x8dff5b,secondary:0xffc34d,kind:'block',points:[[0,-88],[31,-85],[60,-62],[74,-35],[62,-13],[78,12],[72,40],[45,61],[17,52],[-4,72],[-36,66],[-65,43],[-75,13],[-58,-14],[-71,-43],[-42,-73]]}
+ {id:'coast',name:'NEON COASTLINE',region:'PACIFIC MEGACITY',tag:'NIGHT / CITY',rx:83,rz:53,road:14,ground:0x15191d,fog:0x07111b,sky:0x07111b,accent:0xd8ff3e,secondary:0x45dfff,kind:'city',points:[[0,-88],[34,-86],[65,-70],[82,-43],[79,-15],[58,0],[74,18],[67,43],[42,61],[10,59],[-17,47],[-42,57],[-70,42],[-84,14],[-72,-12],[-82,-42],[-55,-68],[-25,-83]]},
+ {id:'desert',name:'SCORCHING DUNES',region:'ATACAMA DESERT',tag:'SUNSET / DESERT',rx:96,rz:43,road:15,ground:0x5a4635,fog:0x805438,sky:0x9a6545,accent:0xffc05a,secondary:0xff7045,kind:'desert',points:[[0,-94],[48,-89],[82,-63],[94,-28],[80,-4],[48,2],[28,17],[54,37],[88,56],[82,82],[43,91],[5,80],[-33,90],[-72,72],[-91,42],[-75,13],[-44,-3],[-61,-36],[-40,-73],[-8,-91]]},
+ {id:'alpine',name:'FROSTBITE PASS',region:'ALPINE SUMMIT',tag:'SNOW / MOUNTAIN',rx:70,rz:62,road:13,ground:0x52616b,fog:0x263b4b,sky:0x263b4b,accent:0x8deaff,secondary:0xbedcff,kind:'alpine',points:[[0,-77],[22,-74],[42,-58],[48,-37],[34,-22],[53,-8],[64,12],[51,30],[29,36],[12,24],[-3,43],[-25,52],[-48,41],[-59,19],[-43,2],[-60,-20],[-42,-45],[-21,-64]]},
+ {id:'harbor',name:'HARBOR AFTERDARK',region:'NEON INDUSTRIAL PORT',tag:'RAIN / HARBOR',rx:88,rz:48,road:16,ground:0x263337,fog:0x0b252b,sky:0x0b252b,accent:0x42f5c5,secondary:0xff9a58,kind:'harbor',points:[[0,-82],[42,-82],[72,-66],[84,-38],[83,-5],[68,14],[68,48],[43,67],[4,68],[-34,67],[-68,48],[-82,17],[-80,-18],[-59,-49],[-28,-75]]},
+ {id:'volcanic',name:'VOLCANIC RIFT',region:'ISLA DEL FUEGO',tag:'LAVA / NIGHT',rx:92,rz:57,road:14,ground:0x211b19,fog:0x291b18,sky:0x291b18,accent:0xff5b36,secondary:0xffb34e,kind:'volcanic',points:[[0,-90],[31,-85],[59,-67],[77,-40],[69,-17],[43,-9],[26,9],[48,30],[78,47],[70,72],[40,84],[11,69],[-14,82],[-46,68],[-72,45],[-81,14],[-60,-10],[-75,-40],[-48,-69],[-19,-86]]},
+ {id:'sugar',name:'SUGAR RUSH',region:'CANDY KINGDOM',tag:'CANDY / DAYLIGHT',rx:82,rz:57,road:15,ground:0x8e6384,fog:0xe8a8c5,sky:0x8eaccb,accent:0xff58b7,secondary:0x66f2e4,kind:'candy',points:[[0,-82],[28,-80],[54,-63],[68,-37],[58,-14],[75,5],[68,32],[49,54],[22,62],[0,47],[-21,67],[-50,56],[-70,32],[-65,5],[-48,-18],[-63,-46],[-36,-72]]},
+ {id:'orbit',name:'ORBITAL RUN',region:'DEEP SPACE STATION',tag:'SPACE / ZERO GRAVITY',rx:94,rz:51,road:14,ground:0x11182c,fog:0x070a1e,sky:0x050817,accent:0x9b7cff,secondary:0x39e7ff,kind:'space',points:[[0,-92],[38,-87],[70,-65],[88,-34],[82,-4],[59,15],[42,37],[15,54],[-14,57],[-41,43],[-67,18],[-82,-12],[-68,-44],[-43,-72],[-14,-88]]},
+ {id:'block',name:'BLOCK CITY',region:'PIXEL METROPOLIS',tag:'BLOCK / NEON',rx:86,rz:59,road:16,ground:0x26354a,fog:0x172b46,sky:0x101d35,accent:0x8dff5b,secondary:0xffc34d,kind:'block',points:[[0,-90],[29,-90],[60,-73],[78,-48],[78,-17],[62,1],[82,24],[76,53],[48,71],[18,66],[-6,82],[-37,73],[-66,52],[-82,24],[-74,-5],[-56,-28],[-72,-57],[-43,-82]]}
 ];
 let selectedTrack=0;
 const activeTrack=()=>TRACKS[selectedTrack];
+const TRACK_OBSTACLE_LAYOUTS={
+ city:{types:['ball','bowling','hammer','basket','swing','spike'],lanes:[-1,1,0,-1,1,0],offset:.025},
+ desert:{types:['spike','ball','ball','swing','bowling','hammer'],lanes:[0,-1,1,1,-1,0],offset:.055},
+ alpine:{types:['hammer','spike','bowling','swing','ball','spike'],lanes:[-1,0,1,-1,1,0],offset:.01},
+ harbor:{types:['basket','swing','ball','hammer','bowling','swing'],lanes:[1,-1,0,1,0,-1],offset:.04},
+ volcanic:{types:['spike','hammer','ball','spike','swing','bowling'],lanes:[-1,1,0,1,-1,0],offset:.075},
+ candy:{types:['ball','basket','bowling','swing','ball','hammer'],lanes:[1,0,-1,1,-1,0],offset:.03},
+ space:{types:['swing','hammer','spike','ball','swing','basket'],lanes:[0,1,-1,0,1,-1],offset:.06},
+ block:{types:['bowling','basket','hammer','spike','swing','ball'],lanes:[-1,1,0,1,-1,0],offset:.02}
+};
+const TRACK_RAMP_LAYOUTS={
+ city:[.18,.53,.82],desert:[.12,.47,.76],alpine:[.24,.58,.9],harbor:[.15,.43,.73],
+ volcanic:[.2,.51,.87],candy:[.1,.4,.7],space:[.22,.56,.88],block:[.14,.49,.78]
+};
 function rebuildTrackCurve(){
  const cfg=activeTrack();
  trackCurve=new THREE.CatmullRomCurve3(cfg.points.map(([x,z])=>new THREE.Vector3(x,0,z)),true,'centripetal',.5);
@@ -649,7 +663,7 @@ const trackGroup=new THREE.Group();scene.add(trackGroup);
 const weatherGroup=new THREE.Group();scene.add(weatherGroup);let weatherPoints=null,weatherVelocity=[],weatherKind='clear';
 function buildTrackWeather(cfg){
  weatherGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});weatherGroup.clear();weatherVelocity=[];weatherKind=cfg.kind;
- const count=cfg.kind==='space'?260:cfg.kind==='harbor'||cfg.kind==='alpine'?320:180,positions=new Float32Array(count*3);
+ const count=(isTouchDevice?Math.round((cfg.kind==='space'?150:cfg.kind==='harbor'||cfg.kind==='alpine'?190:110)):(cfg.kind==='space'?300:cfg.kind==='harbor'||cfg.kind==='alpine'?420:220)),positions=new Float32Array(count*3);
  for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*220;positions[i*3+1]=2+Math.random()*52;positions[i*3+2]=(Math.random()-.5)*220;weatherVelocity.push({x:(Math.random()-.5)*1.8,y:cfg.kind==='harbor'?-22:cfg.kind==='alpine'?-2.4:cfg.kind==='volcanic'?-5:cfg.kind==='space'?.25:-1.4,z:cfg.kind==='harbor'?2+Math.random()*2:(Math.random()-.5)*1.2})}
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
  const color=cfg.kind==='alpine'?0xdaf5ff:cfg.kind==='harbor'?0x8adfff:cfg.kind==='volcanic'?0xff713d:cfg.kind==='candy'?0xffa8e4:cfg.kind==='space'?0x9cb9ff:cfg.kind==='block'?0x9dff68:0xe5c28c;
@@ -676,7 +690,7 @@ function addJumpRamps(){
  }
 }
 function buildTrack(){
- const cfg=activeTrack();RX=cfg.rx;RZ=cfg.rz;ROAD=cfg.road;rebuildTrackCurve();
+ const cfg=activeTrack();RX=cfg.rx;RZ=cfg.rz;ROAD=cfg.road;rampAngles=TRACK_RAMP_LAYOUTS[cfg.kind].map(v=>v*Math.PI*2);rebuildTrackCurve();
  scene.background=new THREE.Color(cfg.sky);scene.fog=new THREE.FogExp2(cfg.fog,.0022);
  mats.ground.color.setHex(cfg.ground);mats.acid.color.setHex(cfg.accent);mats.cyan.color.setHex(cfg.secondary);
  trackGroup.traverse(o=>{if(o.geometry)o.geometry.dispose()});trackGroup.clear();
@@ -908,10 +922,14 @@ function makeObstacle(type){
 }
 function resetObstacles(){
  obstacleGroup.clear();obstacles=[];obstacleCooldown=0;
- const types=['bowling','ball','basket','hammer','spike','swing'];
- for(let i=0;i<18;i++){
-  const type=types[i%types.length],progress=(i+.55)/18*Math.PI*2,lane=(i%3-1)*(ROAD*.25);
-  const obj=makeObstacle(type);obstacleGroup.add(obj);obstacles.push({obj,type,progress,lane,phase:Math.random()*Math.PI*2,hit:false});
+ const layout=TRACK_OBSTACLE_LAYOUTS[activeTrack().kind],count=18;
+ for(let i=0;i<count;i++){
+  const type=layout.types[i%layout.types.length];
+  const fraction=(i+.5)/count+layout.offset;
+  const progress=(fraction%1)*Math.PI*2;
+  const lane=layout.lanes[i%layout.lanes.length]*(ROAD*.27);
+  const obj=makeObstacle(type);obstacleGroup.add(obj);
+  obstacles.push({obj,type,progress,lane,phase:(i*1.618)+Math.random()*.35,hit:false});
  }
 }
 function updateObstacles(dt){
