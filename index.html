@@ -1327,7 +1327,7 @@ if(state==='race'){updatePlayer(dt);updateRivals(dt);updateObstacles(dt);updateL
  camera.fov=THREE.MathUtils.lerp(camera.fov,48,dt*1.6);camera.updateProjectionMatrix();
  playerCar.rotation.y=Math.sin(t*.3)*.035;playerCar.position.y=Math.sin(t*2)*.035;
 }
-renderer.render(scene,camera)}
+for(let i=0;i<carGroups.length;i++){const car=carGroups[i],wheels=car.userData.wheels||[];const wheelSpeed=(i===0?speed:((rivals[i-1]&&rivals[i-1].speed)||120))*.018;for(const wheel of wheels)wheel.rotation.x-=wheelSpeed*dt;}renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.15:1.6));renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body></html>
