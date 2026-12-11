@@ -1,8 +1,8 @@
 {
-  "name": "neon-grid-world-racing",
+  "name": "race-master-3d",
   "version": "0.2.0",
   "private": true,
-  "description": "NEON GRID — 3D racing game with authoritative Colyseus multiplayer.",
+  "description": "RACE MASTER 3D — 3D racing game with authoritative Colyseus multiplayer.",
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js"
