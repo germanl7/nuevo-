@@ -595,8 +595,6 @@ button,a{ -webkit-tap-highlight-color:transparent }
 </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-import { Client } from 'https://esm.sh/colyseus.js@0.16.22';
 
 const $=s=>document.querySelector(s),root=$('#scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07111b);scene.fog=new THREE.FogExp2(0x07111b,.0028);
@@ -883,20 +881,51 @@ function mountRealCar(group,index){
  const exhaustLight=new THREE.PointLight(0x46cfff,0,4);exhaustLight.position.set(0,.3,-len*.52);group.add(exhaustLight);
  group.userData.exhaust={scale:{z:1.7},light:exhaustLight};
 }
+function buildFallbackCar(group,index){
+ group.clear();
+ const paintColors=[0x19c7ee,0x8d78ff,0xe5b85a,0xe33c56,0xff7a35,0x6d7e8e,0x3bc6b0,0xd9d1b8,0xb83c35];
+ const paint=new THREE.MeshStandardMaterial({color:paintColors[index%paintColors.length],metalness:.72,roughness:.24});
+ const dark=new THREE.MeshStandardMaterial({color:0x101720,metalness:.55,roughness:.32});
+ const glass=new THREE.MeshStandardMaterial({color:0x172d40,metalness:.7,roughness:.16});
+ const chrome=new THREE.MeshStandardMaterial({color:0xb8c8d2,metalness:.92,roughness:.2});
+ const lamp=new THREE.MeshBasicMaterial({color:0xcdf5ff});
+ const tail=new THREE.MeshBasicMaterial({color:0xff293c});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.92,.58,4.18),paint);body.position.y=.56;group.add(body);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(1.78,.22,1.08),paint);hood.position.set(0,.78,1.28);group.add(hood);
+ const rear=new THREE.Mesh(new THREE.BoxGeometry(1.78,.22,.78),paint);rear.position.set(0,.78,-1.53);group.add(rear);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.66,1.82),glass);cabin.position.set(0,1.08,-.12);group.add(cabin);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(1.34,.12,1.08),paint);roof.position.set(0,1.47,-.18);group.add(roof);
+ const frontGlass=new THREE.Mesh(new THREE.BoxGeometry(1.42,.48,.08),glass);frontGlass.position.set(0,1.13,.82);frontGlass.rotation.x=-.28;group.add(frontGlass);
+ const backGlass=frontGlass.clone();backGlass.position.z=-1.02;backGlass.rotation.x=.28;group.add(backGlass);
+ for(const side of [-1,1])for(const z of [-1.35,1.35]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,24),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1,.42,z);group.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.295,20),chrome);hub.rotation.z=Math.PI/2;hub.position.set(side*1.005,.42,z);group.add(hub);
+ }
+ for(const x of [-.62,.62]){
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.42,.12,.06),lamp);head.position.set(x,.7,2.12);group.add(head);
+  const rearLight=new THREE.Mesh(new THREE.BoxGeometry(.42,.12,.06),tail);rearLight.position.set(x,.7,-2.12);group.add(rearLight);
+ }
+ const splitter=new THREE.Mesh(new THREE.BoxGeometry(1.96,.09,.22),dark);splitter.position.set(0,.28,2.12);group.add(splitter);
+ const spoiler=new THREE.Mesh(new THREE.BoxGeometry(1.52,.09,.28),dark);spoiler.position.set(0,1.02,-1.93);group.add(spoiler);
+ group.userData.exhaust={scale:{z:1.7},light:null};
+}
 function makeCar(color,accent=0xffffff){
  const group=new THREE.Group();group.userData={exhaust:{scale:{z:1.7},light:null},modelIndex:carSequence++};
- scene.add(group);carGroups.push(group);mountRealCar(group,group.userData.modelIndex);return group;
+ scene.add(group);carGroups.push(group);buildFallbackCar(group,group.userData.modelIndex);mountRealCar(group,group.userData.modelIndex);return group;
 }
-const carLoader=new GLTFLoader();
-Promise.allSettled(CAR_ASSETS.map((asset,index)=>carLoader.loadAsync(asset.url).then(gltf=>{
- carTemplates[index]=gltf.scene;
- carGroups.filter(group=>group.userData.modelIndex%CAR_ASSETS.length===index).forEach(group=>mountRealCar(group,group.userData.modelIndex));
-}))).then(results=>{
- const loaded=results.filter(result=>result.status==='fulfilled').length;
- if(loaded)toast('FLOTA 3D LISTA · '+loaded+'/3 MODELOS');
- else toast('No se pudieron cargar los coches 3D. Comprueba la conexión.');
- if(loaded<CAR_ASSETS.length)console.warn('Modelos de coche no disponibles:',results.filter(result=>result.status==='rejected'));
-});
+(async()=>{
+ try{
+  const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+  const carLoader=new GLTFLoader();
+  const results=await Promise.allSettled(CAR_ASSETS.map((asset,index)=>carLoader.loadAsync(asset.url).then(gltf=>{
+   carTemplates[index]=gltf.scene;
+   carGroups.filter(group=>group.userData.modelIndex%CAR_ASSETS.length===index).forEach(group=>mountRealCar(group,group.userData.modelIndex));
+  })));
+  const loaded=results.filter(result=>result.status==='fulfilled').length;
+  if(loaded)toast('MODELOS 3D CARGADOS · '+loaded+'/3');
+  else console.warn('Se mantienen los coches 3D de respaldo; no cargaron los modelos externos.');
+ }catch(error){console.warn('GLTF externo no disponible; se mantienen los coches de respaldo.',error)}
+})();
 const playerCar=makeCar(0x18c5ed,0x39dfff);playerCar.position.copy(ellipsePoint(0));
 const CAR_SHOWCASE=[
 {name:'STARTER XR',category:'STREET',power:'410 HP',price:0,handling:3,top:3,acc:3},
@@ -1129,7 +1158,7 @@ function startOnline(room){
  room.onError((c,m)=>status('Error de conexión: '+(m||c),true));
  room.send('ready');beginRace();$('#hudmode').textContent='ONLINE';
 }
-async function connectRoom(create){if(selectedTrack!==0)selectTrack(0);const raw=$('#serverUrl').value.trim();if(!raw){status('Pega primero la dirección del servidor multijugador.',true);return}const url=normalizeServer(raw);localStorage.setItem('neon-grid-server',url);const name=$('#pilotName').value.trim().slice(0,16)||'Piloto';status('CONECTANDO…');try{const client=new Client(url);const room=create?await client.create('race',{name,mode}):await client.joinById($('#joinCode').value.trim(),{name});startOnline(room);toast('Conexión multijugador establecida')}catch(e){status('No se pudo conectar. Comprueba el servidor.',true);console.error(e)}}
+async function connectRoom(create){if(selectedTrack!==0)selectTrack(0);const raw=$('#serverUrl').value.trim();if(!raw){status('Pega primero la dirección del servidor multijugador.',true);return}const url=normalizeServer(raw);localStorage.setItem('neon-grid-server',url);const name=$('#pilotName').value.trim().slice(0,16)||'Piloto';status('CONECTANDO…');try{const {Client}=await import('https://esm.sh/colyseus.js@0.16.22');const client=new Client(url);const room=create?await client.create('race',{name,mode}):await client.joinById($('#joinCode').value.trim(),{name});startOnline(room);toast('Conexión multijugador establecida')}catch(e){status('No se pudo conectar. Comprueba el servidor.',true);console.error(e)}}
 const saved=localStorage.getItem('neon-grid-server');if(saved)$('#serverUrl').value=saved;$('#createRoom').onclick=()=>connectRoom(true);$('#joinRoom').onclick=()=>connectRoom(false);$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#code').textContent);toast('Código copiado')}catch{toast('No se pudo copiar')}};
 
 /* Screen navigation: independent game destinations, shared 3D world */
