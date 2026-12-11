@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b12"><meta name="description" content="NEON GRID — carreras 3D arcade y simulación.">
-<title>NEON GRID — World Racing</title>
+<meta name="theme-color" content="#080b12"><meta name="description" content="RACE MASTER 3D — carreras 3D, circuitos, garaje y desafíos.">
+<title>RACE MASTER 3D — World Racing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#05070c;--panel:rgba(9,14,22,.76);--line:rgba(220,238,255,.14);--muted:#8d9aaa;--ice:#8beaff;--acid:#d8ff3e;--white:#f5f7fa;--red:#ff4b43}
@@ -39,7 +39,7 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
 @media(max-width:700px){.race-hud{padding:12px}.race-chip{padding:8px 10px;min-width:70px}.race-chip strong{font-size:22px}.race-bottom{display:none}.race-mobile{display:flex}.race-help{display:none}}
 @media(hover:none) and (pointer:coarse){.race-mobile{display:flex}}
 
-/* NEON GRID — FULL RACE INTERFACE */
+/* RACE MASTER 3D — FULL RACE INTERFACE */
 .race-hud{padding:24px 3.2vw}
 .race-top{align-items:flex-start}
 .race-left{display:grid;gap:7px}
@@ -172,7 +172,7 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
 @media(max-width:600px){.hub-panel{padding:17px}.hub-top{align-items:flex-start}.hub-wallet span{flex:1}.hub-grid{grid-template-columns:1fr 1fr}.hub-car{padding:11px}.hub-car h3{font-size:18px}}
 
 
-/* NEON GRID — unified menu layout */
+/* RACE MASTER 3D — unified menu layout */
 #menu{width:100%;max-width:1580px;margin:0 auto;padding:22px clamp(20px,4vw,64px) 20px;gap:20px}
 #menu .top{height:64px;flex-shrink:0}
 #menu main{grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:clamp(28px,5vw,78px);max-width:1320px;width:100%;margin:0 auto}
@@ -270,7 +270,7 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
 }
 
 
-/* NEON GRID / REAL SCREEN ARCHITECTURE */
+/* RACE MASTER 3D / REAL SCREEN ARCHITECTURE */
 #menu{display:none!important}
 #worldUI{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;padding:clamp(16px,2.5vw,34px) clamp(18px,4vw,64px);color:#f4f8fc}
 #worldUI:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(3,7,13,.94),rgba(3,7,13,.65) 48%,rgba(3,7,13,.18)),linear-gradient(0deg,rgba(3,7,13,.8),transparent 55%);z-index:-1}
@@ -336,6 +336,8 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
 @media(max-width:950px){.world-track-grid{grid-template-columns:repeat(3,1fr)}.world-track{min-height:210px}.world-home{grid-template-columns:1fr .8fr}.world-nav button{padding:10px 9px;font-size:8px}}
 @media(max-width:650px){#worldUI{padding:12px 16px}.world-top{height:auto;min-height:55px;flex-wrap:wrap;padding-bottom:10px;gap:9px}.world-logo{font-size:22px}.world-nav{order:3;width:100%;overflow:auto}.world-nav button{flex:1;padding:10px 7px;white-space:nowrap;font-size:7px}.world-wallet{font-size:11px}.world-page{padding:22px 0}.world-home{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:28px}.world-home h1{font-size:clamp(66px,17vw,105px);margin:17px 0}.world-home p{font-size:11px}.world-feature{width:100%;justify-self:stretch;padding:19px}.world-feature .feature-num{font-size:48px}.world-heading{display:block}.world-heading h2{font-size:50px}.world-heading p{margin-top:12px}.world-track-grid{grid-template-columns:1fr 1fr;gap:8px}.world-track{min-height:180px}.world-track .track-no{left:18px;top:18px;font-size:28px}.world-track .track-data{left:18px;bottom:18px}.world-track strong{font-size:19px}.world-track small{font-size:7px}.world-track:after{inset:8px}.world-career-grid{grid-template-columns:1fr 1fr;gap:8px}.world-metric{padding:15px}.world-metric strong{font-size:36px}#worldGarage .hub-grid{grid-template-columns:1fr}#worldGarage .hub-car{min-height:0}#worldGarage .hub-wallet{display:grid;grid-template-columns:1fr 1fr}#worldGarage .hub-top{display:block}#worldGarage .hub-section h3{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.world-page.active{animation:none}.world-track{transition:none}}
+/* Una sola pantalla de menú: evita que el menú antiguo se superponga al hub nuevo. */
+#menu{display:none!important}
 
 </style>
 </head>
@@ -343,7 +345,7 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
 <div id="scene"></div><div class="ambient"></div>
 <div class="app" id="menu">
 <header class="top">
- <div class="brand"><div class="brandmark"><span>Ｎ</span></div><div><div class="brandname">NEON <b>GRID</b></div><small>WORLD RACING LEAGUE</small></div></div>
+ <div class="brand"><div class="brandmark"><span>Ｎ</span></div><div><div class="brandname">RACE <b>MASTER 3D</b></div><small>WORLD RACING LEAGUE</small></div></div>
  <nav class="nav"><a href="#home">INICIO</a><a href="#garage" onclick="return false">GARAGE</a><a href="#events" onclick="return false">EVENTOS</a><a href="#rank" onclick="return false">CLASIFICACIÓN</a></nav>
  <div class="topright"><div class="online"><i class="dot"></i>PISTA DISPONIBLE</div><div class="profile">PILOTO 001　⌄</div></div>
 </header>
@@ -394,11 +396,11 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
  </div></div>
 <div class="race-bottom"><div><div class="nitro-orb"><div><b>↯</b>NITRO</div></div><div class="speedometer"><span id="speedReadoutBottom">000</span><br><span>KM/H</span></div><div class="nitro-wrap"><div class="nitro-label"><span>NITRO</span><span id="nitroPct">100%</span></div><div class="nitro-bar"><i id="nitroBar"></i></div></div></div></div>
 </div>
-<div class="game-hub" id="gameHub"><section class="hub-panel"><div class="hub-top"><div><div class="eyebrow">NEON GRID / RACING CAREER</div><h2 id="hubTitle">TU GARAJE</h2><div class="hub-muted" id="hubSubtitle">Construye tu colección. Mejora tu máquina. Domina cada circuito.</div></div><button class="hub-close" id="hubClose">CERRAR ✕</button></div><div class="hub-wallet"><span>CRÉDITOS <b id="walletCash">0</b></span><span>COPAS <b id="walletCups">0</b></span><span>VICTORIAS <b id="walletWins">0</b></span></div><div class="hub-section"><h3>FLOTA / VEHÍCULOS</h3><div class="hub-muted">Compra nuevos modelos y elige tu coche activo. Cada máquina tiene estadísticas propias.</div><div class="hub-grid" id="garageGrid"></div></div><div class="hub-section"><h3>MEJORA Y PERSONALIZA</h3><div class="hub-muted" id="upgradeInfo">Selecciona un vehículo desbloqueado para modificarlo.</div><div class="hub-actions" id="garageActions"></div><div class="hub-actions" id="paintActions"></div></div><div class="hub-event"><h3>🏆 BOSS FIGHT / EL TITÁN</h3><p class="hub-muted" id="bossInfo">Consigue 10 copas para desbloquear el desafío del jefe. Una carrera especial, un rival de élite y una recompensa enorme.</p><div class="hub-actions"><button class="primary-action" id="bossStart">INICIAR BOSS FIGHT</button></div></div></section></div><div class="obstacle-alert" id="obstacleAlert">¡IMPACTO!</div><div class="cash-fx" id="cashFx">+$0</div>
+<div class="game-hub" id="gameHub"><section class="hub-panel"><div class="hub-top"><div><div class="eyebrow">RACE MASTER 3D / RACING CAREER</div><h2 id="hubTitle">TU GARAJE</h2><div class="hub-muted" id="hubSubtitle">Construye tu colección. Mejora tu máquina. Domina cada circuito.</div></div><button class="hub-close" id="hubClose">CERRAR ✕</button></div><div class="hub-wallet"><span>CRÉDITOS <b id="walletCash">0</b></span><span>COPAS <b id="walletCups">0</b></span><span>VICTORIAS <b id="walletWins">0</b></span></div><div class="hub-section"><h3>FLOTA / VEHÍCULOS</h3><div class="hub-muted">Compra nuevos modelos y elige tu coche activo. Cada máquina tiene estadísticas propias.</div><div class="hub-grid" id="garageGrid"></div></div><div class="hub-section"><h3>MEJORA Y PERSONALIZA</h3><div class="hub-muted" id="upgradeInfo">Selecciona un vehículo desbloqueado para modificarlo.</div><div class="hub-actions" id="garageActions"></div><div class="hub-actions" id="paintActions"></div></div><div class="hub-event"><h3>🏆 BOSS FIGHT / EL TITÁN</h3><p class="hub-muted" id="bossInfo">Consigue 10 copas para desbloquear el desafío del jefe. Una carrera especial, un rival de élite y una recompensa enorme.</p><div class="hub-actions"><button class="primary-action" id="bossStart">INICIAR BOSS FIGHT</button></div></div></section></div><div class="obstacle-alert" id="obstacleAlert">¡IMPACTO!</div><div class="cash-fx" id="cashFx">+$0</div>
 <div class="countdown" id="countdown"><strong id="countText">3</strong></div>
-<div class="pause-screen" id="pauseScreen" aria-hidden="true"><div class="pause-card"><span class="pause-kicker">NEON GRID / RACE CONTROL</span><h2>PAUSA</h2><p>La carrera está detenida.</p><button class="btn primary" id="resumeRace" type="button">CONTINUAR CARRERA ↗</button><button class="btn secondary" id="pauseToMenu" type="button">SALIR AL MENÚ</button></div></div>
+<div class="pause-screen" id="pauseScreen" aria-hidden="true"><div class="pause-card"><span class="pause-kicker">RACE MASTER 3D / RACE CONTROL</span><h2>PAUSA</h2><p>La carrera está detenida.</p><button class="btn primary" id="resumeRace" type="button">CONTINUAR CARRERA ↗</button><button class="btn secondary" id="pauseToMenu" type="button">SALIR AL MENÚ</button></div></div>
 <div class="race-mobile" id="mobileControls"><div class="steers"><button data-hold="left">◀</button><button data-hold="right">▶</button></div><div class="pedals"><button data-hold="brake" aria-label="Frenar">BRAKE</button><button data-hold="drift">DRIFT</button><button class="nitro-btn" data-hold="nitro">N₂O</button><button class="gas" data-hold="gas">GO</button></div></div>
-<div class="finish" id="finish"><div class="finish-card"><div class="eyebrow">NEON GRID / RESULTADO</div><h2 id="finishTitle">RACE<br>COMPLETE</h2><p id="finishCopy">Has cruzado la línea de meta.</p><div class="finish-time" id="finishTime">00:00.0</div><button class="btn primary" id="raceAgain">VOLVER A CORRER　↗</button><button class="btn secondary" id="backMenu" style="margin:10px 0 0">MENÚ PRINCIPAL</button></div></div>
+<div class="finish" id="finish"><div class="finish-card"><div class="eyebrow">RACE MASTER 3D / RESULTADO</div><h2 id="finishTitle">RACE<br>COMPLETE</h2><p id="finishCopy">Has cruzado la línea de meta.</p><div class="finish-time" id="finishTime">00:00.0</div><button class="btn primary" id="raceAgain">VOLVER A CORRER　↗</button><button class="btn secondary" id="backMenu" style="margin:10px 0 0">MENÚ PRINCIPAL</button></div></div>
 <div class="toast" id="toast"></div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
