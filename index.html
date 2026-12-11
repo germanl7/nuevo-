@@ -38,6 +38,82 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
 .race-top{display:flex;justify-content:space-between;align-items:flex-start}.race-chip{background:linear-gradient(135deg,#0b1420eF,#071019d9);border:1px solid #ffffff25;padding:10px 15px;min-width:94px;backdrop-filter:blur(10px);box-shadow:0 8px 30px #0005}.race-chip small{display:block;color:#91a2b3;font-size:8px;letter-spacing:2px}.race-chip strong{display:block;font:900 27px/.95 'Barlow Condensed';margin-top:5px}.race-left{display:flex;gap:8px}.race-right{text-align:right}.race-right .race-chip{display:inline-block;text-align:left}.race-bottom{position:absolute;left:3vw;right:3vw;bottom:22px;display:flex;justify-content:space-between;align-items:end}.speedometer{font:900 clamp(55px,7vw,88px)/.8 'Barlow Condensed';text-shadow:0 5px 30px #000}.speedometer span{font:700 12px 'DM Sans';color:var(--acid);letter-spacing:2px}.nitro-wrap{width:220px;margin-top:13px}.nitro-label{font-size:8px;letter-spacing:2px;color:#b6c3d0;display:flex;justify-content:space-between}.nitro-bar{height:5px;background:#ffffff30;margin-top:6px;transform:skewX(-18deg)}.nitro-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#36d9ff,var(--acid));box-shadow:0 0 14px #9dff64}.race-help{color:#dce5ee;font-size:9px;line-height:1.9;letter-spacing:1px;text-align:right;text-shadow:0 2px 8px #000}.countdown{position:fixed;z-index:6;inset:0;display:none;place-items:center;background:#03070a55;pointer-events:none}.countdown.show{display:grid}.countdown strong{font:900 clamp(100px,22vw,240px)/.8 'Barlow Condensed';color:white;text-shadow:0 0 55px #50dfff99,0 8px 25px #000}.finish{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:#02050bdc;backdrop-filter:blur(13px);padding:20px}.finish.show{display:grid}.finish-card{width:min(500px,100%);text-align:center;padding:34px;background:linear-gradient(145deg,#182635,#080d15);border:1px solid #ffffff30;box-shadow:0 30px 100px #000}.finish-card .eyebrow{justify-content:center}.finish-card h2{font:900 clamp(48px,9vw,78px)/.85 'Barlow Condensed';margin:20px 0 12px}.finish-card p{color:#a8b7c7;font-size:12px}.finish-time{font:800 34px 'Barlow Condensed';color:var(--acid);margin:20px}.race-mobile{position:fixed;z-index:5;bottom:18px;left:15px;right:15px;display:none;justify-content:space-between;align-items:end;pointer-events:none}.race-mobile button{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:1px solid #ffffff50;background:#08131dcc;color:white;font:900 19px 'Barlow Condensed';backdrop-filter:blur(8px);touch-action:none}.race-mobile .gas{width:76px;height:76px;border-color:#d8ff3e;background:#b9e93625;color:var(--acid)}.race-mobile .nitro-btn{border-color:#55e6ff;color:#55e6ff}.race-mobile .steers{display:flex;gap:8px}.race-mobile .pedals{display:flex;gap:8px;align-items:end}
 @media(max-width:700px){.race-hud{padding:12px}.race-chip{padding:8px 10px;min-width:70px}.race-chip strong{font-size:22px}.race-bottom{display:none}.race-mobile{display:flex}.race-help{display:none}}
 @media(hover:none) and (pointer:coarse){.race-mobile{display:flex}}
+
+/* NEON GRID — FULL RACE INTERFACE */
+.race-hud{padding:24px 3.2vw}
+.race-top{align-items:flex-start}
+.race-left{display:grid;gap:7px}
+.race-chip{min-width:104px;background:linear-gradient(135deg,rgba(7,13,24,.91),rgba(10,18,32,.72));border:1px solid rgba(129,224,255,.24);box-shadow:0 8px 32px #0008, inset 0 0 20px #46cfff0b}
+.race-chip small{font-size:9px;color:#c3d2e0;letter-spacing:1.8px}
+.race-chip strong{font-size:29px}
+.race-left .race-chip:first-child strong{font-size:34px}
+.race-right{display:flex;gap:12px;align-items:flex-start}
+.race-right .race-chip{display:block;min-width:104px;text-align:right}
+.race-right .race-chip strong{font-size:38px}
+.race-right .race-chip.speed-chip{min-width:132px}
+.race-right .speed-line{display:flex;align-items:baseline;justify-content:flex-end;gap:7px}
+.race-right .speed-line small{font-size:9px;color:#c5d3df}
+.race-right .speed-line strong{font-size:42px}
+.leaderboard{position:absolute;top:150px;left:3.2vw;width:190px;padding:9px 0;background:linear-gradient(90deg,rgba(4,10,19,.88),rgba(4,10,19,.55));border-left:2px solid #43dfff;box-shadow:0 12px 35px #0006}
+.leaderboard-head{padding:0 11px 8px;font-size:8px;letter-spacing:2px;color:#9cb0c2}
+.leader-row{display:grid;grid-template-columns:22px 24px 1fr auto;gap:5px;align-items:center;padding:6px 10px;font:800 12px 'Barlow Condensed';letter-spacing:.6px;color:#d8e2eb}
+.leader-row.me{background:linear-gradient(90deg,#d8ff3e,#b5e42b);color:#101707}
+.leader-row .rank{font-size:14px}
+.leader-row .car-dot{width:17px;height:7px;border-radius:5px;background:var(--car)}
+.leader-row .gap{font:600 9px 'DM Sans';opacity:.7}
+.minimap{width:176px;height:174px;padding:9px;background:linear-gradient(145deg,rgba(7,14,25,.92),rgba(7,12,20,.74));border:1px solid #ffffff28;box-shadow:0 12px 40px #0008;border-radius:9px}
+.minimap svg{width:100%;height:100%;overflow:visible}
+.map-track{fill:none;stroke:#dbe8f4;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.map-inner{fill:none;stroke:#35465b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.map-player{fill:#ffe24c;stroke:#fff;stroke-width:2}
+.map-rival{fill:#ff5c91;stroke:#fff;stroke-width:1}
+.race-bottom{left:3.2vw;right:3.2vw;bottom:22px;align-items:flex-end}
+.race-bottom>div:first-child{display:flex;align-items:flex-end;gap:16px}
+.nitro-orb{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#0b2b44 0 43%,#08121f 46% 61%,#39dfff 64%,#092338 68%);border:1px solid #53e8ff;box-shadow:0 0 22px #22cfff88,inset 0 0 18px #3bdfff55;color:#68eaff;font:900 10px 'Barlow Condensed';letter-spacing:1px;text-align:center}
+.nitro-orb b{display:block;font-size:22px;line-height:1.1}
+.speedometer{width:185px;height:105px;overflow:hidden;position:relative;text-align:center;padding-top:37px;font:900 37px/.9 'Barlow Condensed';text-shadow:0 3px 20px #000}
+.speedometer:before{content:"";position:absolute;width:174px;height:174px;border-radius:50%;left:5px;top:13px;border:8px solid #192e46;border-bottom-color:transparent;border-right-color:#45dfff;border-left-color:#45dfff;box-shadow:0 0 20px #29cfff88,inset 0 0 15px #35dfff22}
+.speedometer:after{content:"";position:absolute;left:88px;top:27px;width:3px;height:48px;background:#ff5c50;transform:rotate(37deg);transform-origin:bottom center;box-shadow:0 0 10px #ff5c50}
+.speedometer span{position:relative;z-index:1;color:#fff;font-size:10px;letter-spacing:1px}
+.speedometer #speedReadout{font-size:37px}
+.nitro-wrap{width:135px;margin:0 0 5px}
+.race-help{display:none}
+.race-mobile{bottom:20px;left:auto;right:3vw;gap:10px}
+.race-mobile .steers{gap:8px}
+.race-mobile button{width:58px;height:58px;background:linear-gradient(145deg,#132338dd,#050c16dd);border:1px solid #6f9bb8;box-shadow:0 0 17px #27cfff35;font-size:22px}
+.race-mobile .gas{width:70px;height:70px;background:radial-gradient(circle,#183d4f,#091724);border:2px solid #42dfff;color:#61e7ff;box-shadow:0 0 24px #20cfff7a}
+.race-mobile .nitro-btn{border:2px solid #38dfff;color:#5ceaff}
+@media(max-width:700px){
+ .race-hud{padding:10px}
+ .race-left{gap:5px}
+ .race-chip{min-width:66px;padding:6px 8px}
+ .race-chip small{font-size:7px}
+ .race-chip strong{font-size:20px}
+ .race-left .race-chip:first-child strong{font-size:24px}
+ .race-right{gap:6px}
+ .race-right .race-chip{min-width:68px;padding:6px}
+ .race-right .race-chip strong{font-size:23px}
+ .race-right .speed-line strong{font-size:28px}
+ .minimap{width:112px;height:112px;padding:5px}
+ .leaderboard{top:125px;left:10px;width:142px;padding:5px 0}
+ .leaderboard-head{font-size:7px;padding:0 7px 5px}
+ .leader-row{grid-template-columns:16px 16px 1fr auto;gap:3px;padding:5px 6px;font-size:10px}
+ .leader-row .car-dot{width:13px}
+ .race-bottom{left:12px;right:12px;bottom:12px;display:flex}
+ .race-bottom>div:first-child{gap:7px}
+ .nitro-orb{width:56px;height:56px;font-size:7px}
+ .nitro-orb b{font-size:15px}
+ .speedometer{width:116px;height:68px;padding-top:25px;font-size:25px}
+ .speedometer:before{width:110px;height:110px;left:3px;top:8px;border-width:6px}
+ .speedometer:after{left:57px;top:17px;height:30px}
+ .speedometer #speedReadout{font-size:25px}
+ .nitro-wrap{display:none}
+ .race-mobile{bottom:13px;right:12px;gap:5px}
+ .race-mobile button{width:43px;height:43px;font-size:17px}
+ .race-mobile .gas{width:54px;height:54px}
+ .race-bottom>div:first-child{padding-bottom:2px}
+}
+
 </style>
 </head>
 <body>
@@ -63,7 +139,28 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
 <div class="hud" id="hud"><div class="hudtop"><div class="hudbox"><small>VUELTA</small><strong id="lap">01 / 03</strong></div><div class="hudbox"><small>TIEMPO</small><strong id="timer">00:00.0</strong></div><div class="hudbox"><small>MODO</small><strong id="hudmode">ARCADE</strong></div></div><div class="hudhelp"><span class="key">W</span> ACELERAR　<span class="key">S</span> FRENAR<br><span class="key">A</span><span class="key">D</span> GIRAR　<span class="key">SPACE</span> DERRAPE<br><span class="key">SHIFT</span> NITRO　<span class="key">ESC</span> SALIR</div><div class="speed"><strong id="speed">000</strong> <small>KM/H</small><div class="progress"><i id="nitro"></i></div><small>NITRO / CARGA</small></div></div>
 <div class="overlay" id="modal"><div class="modal"><button class="close" id="close">×</button><div class="eyebrow">MULTIJUGADOR / SALAS</div><h2>COMPITE CON TU CREW</h2><p>Conecta con el servidor mundial, crea una sala privada y comparte el código con tus amigos. Todos los pilotos de la sala verán los coches sincronizados.</p><label for="serverUrl" style="font-size:10px;color:#a9bacb;letter-spacing:1px">DIRECCIÓN DEL SERVIDOR</label><input class="field" id="serverUrl" placeholder="https://tu-servidor.onrender.com"><label for="pilotName" style="font-size:10px;color:#a9bacb;letter-spacing:1px">NOMBRE DE PILOTO</label><input class="field" id="pilotName" maxlength="16" placeholder="Tu nombre" value="Piloto"><button class="btn primary" id="createRoom">＋ CREAR SALA PRIVADA</button><div style="height:1px;background:#ffffff18;margin:18px 0"></div><label for="joinCode" style="font-size:10px;color:#a9bacb;letter-spacing:1px">CÓDIGO DE INVITACIÓN</label><input class="field" id="joinCode" placeholder="Pega el código de tu amigo"><button class="btn secondary" id="joinRoom">↗ UNIRME A UNA SALA</button><div id="roomresult" hidden><div class="roomcode" id="code">CÓDIGO</div><button class="btn secondary" id="copy">COPIAR CÓDIGO</button></div><p id="connectionStatus" class="notice">El servidor debe estar desplegado y activo para jugar online. La dirección se guarda en este navegador.</p></div></div>
 
-<div class="race-hud" id="raceHud"><div class="race-top"><div class="race-left"><div class="race-chip"><small>VUELTA</small><strong id="lapReadout">01 / 03</strong></div><div class="race-chip"><small>POSICIÓN</small><strong id="positionReadout">01 / 06</strong></div><div class="race-chip"><small>TIEMPO</small><strong id="raceTimer">00:00.0</strong></div></div><div class="race-right"><div class="race-chip"><small>CIRCUITO</small><strong>NEON COAST</strong></div></div></div><div class="race-bottom"><div><div class="speedometer"><span id="speedReadout">000</span> <span>KM/H</span></div><div class="nitro-wrap"><div class="nitro-label"><span>NITRO</span><span id="nitroPct">100%</span></div><div class="nitro-bar"><i id="nitroBar"></i></div></div></div><div class="race-help"><b>W / ↑</b> ACELERAR　 <b>S / ↓</b> FRENAR<br><b>A D / ← →</b> GIRAR　 <b>SPACE</b> DERRAPE<br><b>SHIFT</b> NITRO　 <b>ESC</b> PAUSA</div></div></div>
+<div class="race-hud" id="raceHud">
+<div class="race-top">
+ <div class="race-left">
+  <div class="race-chip"><small>LAP</small><strong id="lapReadout">1/3</strong></div>
+  <div class="race-chip"><small>TIME</small><strong id="raceTimer">00:00.0</strong></div>
+ </div>
+ <div class="race-right">
+  <div class="race-chip"><small>POSICIÓN</small><strong id="positionReadout">1ST</strong></div>
+  <div class="race-chip speed-chip"><small>VELOCIDAD</small><div class="speed-line"><strong id="speedReadout">000</strong><small>KM/H</small></div></div>
+  <div class="minimap"><svg viewBox="0 0 160 150" aria-label="Mapa del circuito"><path class="map-track" d="M25 83 C14 54 28 23 59 19 C84 15 89 37 113 30 C143 21 151 48 131 65 C116 78 135 95 119 119 C102 144 75 130 63 113 C49 95 35 111 25 83Z"/><path class="map-inner" d="M25 83 C14 54 28 23 59 19 C84 15 89 37 113 30 C143 21 151 48 131 65 C116 78 135 95 119 119 C102 144 75 130 63 113 C49 95 35 111 25 83Z"/><circle class="map-rival" cx="59" cy="19" r="4"/><circle class="map-rival" cx="113" cy="30" r="4"/><circle class="map-rival" cx="131" cy="65" r="4"/><circle class="map-player" id="mapPlayer" cx="25" cy="83" r="5"/></svg></div>
+ </div>
+</div>
+<div class="leaderboard"><div class="leaderboard-head">LIVE RACE / STANDINGS</div><div id="leaderRows">
+ <div class="leader-row me"><span class="rank">1</span><i class="car-dot" style="--car:#18c5ed"></i><span>YOU</span><span class="gap">00.00</span></div>
+ <div class="leader-row"><span class="rank">2</span><i class="car-dot" style="--car:#ff3838"></i><span>VOLT</span><span class="gap">+0.32</span></div>
+ <div class="leader-row"><span class="rank">3</span><i class="car-dot" style="--car:#ffa72e"></i><span>BLAZE</span><span class="gap">+0.78</span></div>
+ <div class="leader-row"><span class="rank">4</span><i class="car-dot" style="--car:#8e65ff"></i><span>NOVA</span><span class="gap">+1.20</span></div>
+ <div class="leader-row"><span class="rank">5</span><i class="car-dot" style="--car:#e7edf2"></i><span>GHOST</span><span class="gap">+1.76</span></div>
+ <div class="leader-row"><span class="rank">6</span><i class="car-dot" style="--car:#35d68c"></i><span>RUSH</span><span class="gap">+2.14</span></div>
+ </div></div>
+<div class="race-bottom"><div><div class="nitro-orb"><div><b>↯</b>NITRO</div></div><div class="speedometer"><span id="speedReadoutBottom">000</span><br><span>KM/H</span></div><div class="nitro-wrap"><div class="nitro-label"><span>NITRO</span><span id="nitroPct">100%</span></div><div class="nitro-bar"><i id="nitroBar"></i></div></div></div></div>
+</div>
 <div class="countdown" id="countdown"><strong id="countText">3</strong></div>
 <div class="race-mobile" id="mobileControls"><div class="steers"><button data-hold="left">◀</button><button data-hold="right">▶</button></div><div class="pedals"><button data-hold="drift">DRIFT</button><button class="nitro-btn" data-hold="nitro">N₂O</button><button class="gas" data-hold="gas">GO</button></div></div>
 <div class="finish" id="finish"><div class="finish-card"><div class="eyebrow">NEON GRID / RESULTADO</div><h2 id="finishTitle">RACE<br>COMPLETE</h2><p id="finishCopy">Has cruzado la línea de meta.</p><div class="finish-time" id="finishTime">00:00.0</div><button class="btn primary" id="raceAgain">VOLVER A CORRER　↗</button><button class="btn secondary" id="backMenu" style="margin:10px 0 0">MENÚ PRINCIPAL</button></div></div>
@@ -132,13 +229,13 @@ if(boost&&speed>100&&nitro>0)camera.fov=THREE.MathUtils.lerp(camera.fov,72,dt*3)
 if(networkRoom){networkRoom.send('input',{steer,throttle:accel?1:0,brake:brake?1:0});}
 }
 function updateRivals(dt){for(const r of rivals){const target=mode==='arcade'?r.speed:r.speed*.82;r.progress+=(target/3.6)/Math.sqrt((RX*Math.cos(r.progress))**2+(RZ*Math.sin(r.progress))**2)*dt*r.skill;poseCar(r.car,r.progress,r.lane);r.car.rotation.y+=Math.sin(performance.now()*.001+r.progress)*.008}
-position=1+rivals.filter(r=>r.progress>progress).length;$('#positionReadout').textContent=String(position).padStart(2,'0')+' / 06';
+position=1+rivals.filter(r=>r.progress>progress).length;$('#positionReadout').textContent=position+(position===1?'ST':position===2?'ND':position===3?'RD':'TH');
 const playerAngle=(progress%(Math.PI*2));for(const r of rivals){let d=Math.abs(((r.progress-playerAngle+Math.PI*3)%(Math.PI*2))-Math.PI);if(d<.035&&Math.abs((r.lane||0)-(playerCar.userData.lane||0))<2.1){speed=Math.max(0,speed-20);playerCar.userData.lane=clamp((playerCar.userData.lane||0)+(playerCar.position.x<r.car.position.x?-1:1)*.5,-5,5);}}
 }
-function updateLap(){const completed=Math.floor(progress/(Math.PI*2));if(completed>lap){lap=completed;if(lap>=3){finishRace();return}toast('VUELTA '+(lap+1)+' / 03');$('#lapReadout').textContent=String(lap+1).padStart(2,'0')+' / 03';}}
+function updateLap(){const completed=Math.floor(progress/(Math.PI*2));if(completed>lap){lap=completed;if(lap>=3){finishRace();return}toast('VUELTA '+(lap+1)+' / 03');$('#lapReadout').textContent=(lap+1)+'/3';}}
 function updateCamera(dt){const tangent=getPathTangent(progress);const behind=tangent.clone().multiplyScalar(-15);const target=playerCar.position.clone().add(behind).add(new THREE.Vector3(0,7.5,0));camera.position.lerp(target,1-Math.pow(.001,dt));const look=playerCar.position.clone().add(tangent.clone().multiplyScalar(11)).add(new THREE.Vector3(0,1.1,0));camera.lookAt(look);camera.updateProjectionMatrix()}
-function updateHud(){elapsed=(performance.now()-startTime)/1000;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=(elapsed%60).toFixed(1).padStart(4,'0');$('#raceTimer').textContent=mm+':'+ss;$('#speedReadout').textContent=String(Math.round(speed)).padStart(3,'0');$('#nitroBar').style.width=nitro+'%';$('#nitroPct').textContent=Math.round(nitro)+'%';$('#lapReadout').textContent=String(Math.min(lap+1,3)).padStart(2,'0')+' / 03'}
-function beginRace(){state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');speed=0;nitro=100;progress=0;lap=0;nextCheckpoint=0;playerCar.userData.lane=0;playerCar.position.set(0,0,RZ);rivals.forEach((r,i)=>{r.progress=(i+1)*.008;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='01 / 03';$('#positionReadout').textContent='01 / 06';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 3 vueltas.');},550)}};setTimeout(tick,800)}
+function updateHud(){elapsed=(performance.now()-startTime)/1000;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=(elapsed%60).toFixed(1).padStart(4,'0');$('#raceTimer').textContent=mm+':'+ss;$('#speedReadout').textContent=String(Math.round(speed)).padStart(3,'0');$('#speedReadoutBottom').textContent=String(Math.round(speed)).padStart(3,'0');$('#nitroBar').style.width=nitro+'%';$('#nitroPct').textContent=Math.round(nitro)+'%';$('#lapReadout').textContent=(Math.min(lap+1,3))+'/3'}
+function beginRace(){state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');speed=0;nitro=100;progress=0;lap=0;nextCheckpoint=0;playerCar.userData.lane=0;playerCar.position.set(0,0,RZ);rivals.forEach((r,i)=>{r.progress=(i+1)*.008;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='1/3';$('#positionReadout').textContent='1ST';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 3 vueltas.');},550)}};setTimeout(tick,800)}
 function finishRace(){state='finished';$('#countdown').classList.remove('show');$('#finish').classList.add('show');$('#finishTitle').innerHTML=position===1?'YOU ARE<br>THE CHAMPION':'RACE<br>COMPLETE';$('#finishCopy').textContent='Posición final: '+position+' de 6 · Puntos de derrape: '+Math.round(driftScore);$('#finishTime').textContent=$('#raceTimer').textContent}
 function pauseRace(){if(state==='race'){state='paused';toast('PAUSA · Pulsa Jugar para continuar')}else if(state==='paused'){state='race';lastTime=performance.now();toast('¡De vuelta a la pista!')}}
 $('#play').onclick=beginRace;$('#raceAgain').onclick=beginRace;$('#backMenu').onclick=()=>{state='menu';countToken++;$('#countdown').classList.remove('show');$('#finish').classList.remove('show');$('#raceHud').classList.remove('active');$('#scene').classList.remove('racing');$('#menu').style.display='flex';camera.fov=65;camera.updateProjectionMatrix();};
