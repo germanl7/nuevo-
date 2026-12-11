@@ -894,6 +894,69 @@ function buildTrack(){
   for(let i=0;i<9;i++){const h=20+(i%4)*13,x=-120+i*30,z=i%2?94:-96;const b=new THREE.Mesh(new THREE.BoxGeometry(13,h,13),new THREE.MeshStandardMaterial({color:[0x426e92,0x668e5b,0x8564a1,0xa77a45][i%4],roughness:.72}));b.position.set(x,h/2,z);trackGroup.add(b);const sign=new THREE.Mesh(new THREE.BoxGeometry(8,2,.35),new THREE.MeshBasicMaterial({color:cfg.accent}));sign.position.set(x,h*.65,z+6.7);trackGroup.add(sign)}
  }
 
+
+ // Grandes escenarios reconocibles: cada pista recibe estructuras propias a escala de carrera.
+ const addTrackGate=(progress,color,span=ROAD+18,height=16)=>{
+  const p=ellipsePoint(progress*Math.PI*2),tan=trackCurve.getTangentAt(progress),rot=Math.atan2(tan.x,tan.z),g=new THREE.Group();
+  const m=new THREE.MeshStandardMaterial({color,metalness:.48,roughness:.34,emissive:color,emissiveIntensity:.12});
+  const legGeo=new THREE.BoxGeometry(1.35,height,1.5),beamGeo=new THREE.BoxGeometry(span,1.5,1.5);
+  const l=new THREE.Mesh(legGeo,m),r=new THREE.Mesh(legGeo,m),top=new THREE.Mesh(beamGeo,m);
+  l.position.set(-span/2,height/2,0);r.position.set(span/2,height/2,0);top.position.y=height;
+  g.add(l,r,top);g.position.set(p.x,0,p.z);g.rotation.y=rot;trackGroup.add(g);return g;
+ };
+ const addTunnel=(progress,length,color,glow)=>{
+  const group=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color,metalness:.42,roughness:.48,side:THREE.DoubleSide});
+  const neon=new THREE.MeshBasicMaterial({color:glow});
+  for(let i=0;i<7;i++){
+   const hoop=new THREE.Mesh(new THREE.TorusGeometry(ROAD*.67,.72,8,32),mat);
+   hoop.position.set(0,8,-length/2+i*(length/6));group.add(hoop);
+   const lamp=new THREE.Mesh(new THREE.BoxGeometry(ROAD*.72,.2,.35),neon);lamp.position.set(0,15,-length/2+i*(length/6));group.add(lamp);
+  }
+  const p=ellipsePoint(progress*Math.PI*2),tan=trackCurve.getTangentAt(progress);
+  group.position.set(p.x,0,p.z);group.rotation.y=Math.atan2(tan.x,tan.z);trackGroup.add(group);
+ };
+ const addCanyon=(progress,color)=>{
+  const p=ellipsePoint(progress*Math.PI*2),tan=trackCurve.getTangentAt(progress),normal=new THREE.Vector3(tan.z,0,-tan.x),rot=Math.atan2(tan.x,tan.z);
+  for(const side of [-1,1]){
+   const wall=new THREE.Mesh(new THREE.BoxGeometry(ROAD*.95,34,48),new THREE.MeshStandardMaterial({color,roughness:1}));
+   wall.position.copy(p).addScaledVector(normal,side*(ROAD/2+18));wall.position.y=17;wall.rotation.y=rot;trackGroup.add(wall);
+   for(let k=0;k<5;k++){const cap=new THREE.Mesh(new THREE.ConeGeometry(5+((k+side+6)%3)*2,12+((k+side+6)%3)*5,5),new THREE.MeshStandardMaterial({color:0x493a32,roughness:1}));cap.position.copy(p).addScaledVector(normal,side*(ROAD/2+12+k*7));cap.position.y=33;cap.position.add(new THREE.Vector3((k-2)*7,0,0));trackGroup.add(cap)}
+  }
+ };
+ const addCargoShip=(x,z)=>{
+  const ship=new THREE.Group(),hull=new THREE.Mesh(new THREE.BoxGeometry(58,8,16),new THREE.MeshStandardMaterial({color:0x243e49,metalness:.45,roughness:.55}));
+  hull.position.y=4;ship.add(hull);
+  const bow=new THREE.Mesh(new THREE.ConeGeometry(9,18,4),hull.material);bow.rotation.z=-Math.PI/2;bow.position.set(32,4,0);ship.add(bow);
+  for(let row=0;row<3;row++)for(let col=0;col<5;col++){const c=new THREE.Mesh(new THREE.BoxGeometry(9,4,6),new THREE.MeshStandardMaterial({color:[0xc65d42,0x3f7880,0xd1a45d,0x536a9a][(row+col)%4],roughness:.68}));c.position.set(-18+col*9,10+row*4,-2+(col%2)*4);ship.add(c)}
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(8,13,9),new THREE.MeshStandardMaterial({color:0xd9e2e2,roughness:.55}));cabin.position.set(-25,10,0);ship.add(cabin);
+  ship.position.set(x,-3,z);ship.rotation.y=-.22;trackGroup.add(ship);
+ };
+ if(cfg.kind==='city'){
+  addTrackGate(.29,0x36cfff,ROAD+34,22);addTunnel(.68,44,0x263d54,0x42dfff);
+  for(let i=0;i<5;i++){const p=ellipsePoint(.08+i*.17*Math.PI*2,ROAD/2+15+(i%2)*12),tower=new THREE.Mesh(new THREE.BoxGeometry(10,35+i*9,10),new THREE.MeshStandardMaterial({color:0x263a55,metalness:.4,roughness:.55}));tower.position.set(p.x,17+i*4.5,p.z);trackGroup.add(tower)}
+ }else if(cfg.kind==='desert'){
+  addCanyon(.24,0x8a6040);addCanyon(.72,0x76513a);addTrackGate(.48,0xe6a45b,ROAD+42,20);
+ }else if(cfg.kind==='alpine'){
+  addTunnel(.34,56,0x506a7a,0xbdeaff);addTunnel(.78,38,0x607b89,0x8deaff);
+  for(const progress of [.12,.55,.91]){const p=ellipsePoint(progress*Math.PI*2,ROAD/2+20),cliff=new THREE.Mesh(new THREE.ConeGeometry(22,58,6),new THREE.MeshStandardMaterial({color:0x526b7a,roughness:1}));cliff.position.set(p.x,28,p.z);trackGroup.add(cliff)}
+ }else if(cfg.kind==='harbor'){
+  addTrackGate(.36,0x42e7c5,ROAD+30,19);addCargoShip(-142,-104);addCargoShip(146,112);
+  for(let i=0;i<4;i++){const crane=new THREE.Group(),mast=new THREE.Mesh(new THREE.BoxGeometry(1.2,36,1.2),mats.barrier),arm=new THREE.Mesh(new THREE.BoxGeometry(28,1.2,1.2),mats.barrier),brace=new THREE.Mesh(new THREE.BoxGeometry(1,28,1),mats.barrier);mast.position.y=18;arm.position.set(12,35,0);brace.position.set(12,22,0);crane.add(mast,arm,brace);crane.position.set(-125+i*82,0,i%2?118:-118);trackGroup.add(crane)}
+ }else if(cfg.kind==='volcanic'){
+  addTrackGate(.42,0xff5a32,ROAD+32,23);
+  for(let i=0;i<9;i++){const x=-150+i*36,z=i%2?104:-112,base=new THREE.Mesh(new THREE.ConeGeometry(13,48+(i%3)*14,7),new THREE.MeshStandardMaterial({color:0x282322,roughness:1,emissive:0x4c160c,emissiveIntensity:.22}));base.position.set(x,22,z);trackGroup.add(base);const lava=new THREE.Mesh(new THREE.CylinderGeometry(.7,2.4,23,7),new THREE.MeshBasicMaterial({color:0xff4b20}));lava.position.set(x+3,10,z+2);trackGroup.add(lava)}
+ }else if(cfg.kind==='candy'){
+  addTrackGate(.43,0xff79c9,ROAD+34,20);
+  for(let i=0;i<7;i++){const x=-150+i*48,z=i%2?110:-115,base=new THREE.Mesh(new THREE.CylinderGeometry(2,2,28,12),new THREE.MeshStandardMaterial({color:0xfff0df,roughness:.32}));base.position.set(x,14,z);trackGroup.add(base);const top=new THREE.Mesh(new THREE.SphereGeometry(9,20,16),new THREE.MeshStandardMaterial({color:[0xff6cb8,0x61e6d1,0xffd36b,0x9b85ff][i%4],roughness:.28}));top.position.set(x,31,z);trackGroup.add(top)}
+ }else if(cfg.kind==='space'){
+  addTrackGate(.39,0x9b7cff,ROAD+36,22);addTunnel(.73,48,0x30365f,0x9c7cff);
+  const planet=new THREE.Mesh(new THREE.SphereGeometry(32,32,24),new THREE.MeshStandardMaterial({color:0x4c4c91,roughness:.85,emissive:0x24205c,emissiveIntensity:.3}));planet.position.set(-150,48,-130);trackGroup.add(planet);
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(48,1.4,10,80),new THREE.MeshStandardMaterial({color:0x8b79ff,metalness:.7,roughness:.25,emissive:0x4a36cc,emissiveIntensity:.45}));halo.position.copy(planet.position);halo.rotation.set(.45,.2,.15);trackGroup.add(halo);
+ }else if(cfg.kind==='block'){
+  addTrackGate(.41,0x9bff61,ROAD+34,21);
+  for(let i=0;i<8;i++){const x=-150+i*42,z=i%2?116:-120,h=30+(i%4)*13;const building=new THREE.Mesh(new THREE.BoxGeometry(22,h,22),new THREE.MeshStandardMaterial({color:[0x315b7b,0x527c50,0x755b8d,0x967044][i%4],roughness:.72}));building.position.set(x,h/2,z);trackGroup.add(building);for(let floor=5;floor<h;floor+=7){const win=new THREE.Mesh(new THREE.BoxGeometry(12,1.2,.3),new THREE.MeshBasicMaterial({color:0x9bff61}));win.position.set(x,floor,z+11.2);trackGroup.add(win)}}
+ }
+
  const start=ellipsePoint(0),tangent=trackCurve.getTangentAt(0),heading=Math.atan2(tangent.x,tangent.z);
  const gantry=new THREE.Group(),beam=new THREE.Mesh(new THREE.BoxGeometry(ROAD+4,.5,.65),new THREE.MeshStandardMaterial({color:0x111c26,metalness:.78,roughness:.28}));beam.position.y=7;gantry.add(beam);
  for(const x of [-ROAD/2-2,ROAD/2+2]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.58,7,.58),mats.barrier);pillar.position.set(x,3.5,0);gantry.add(pillar)}
