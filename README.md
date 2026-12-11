@@ -1,60 +1,46 @@
 # NEON GRID — World Racing
 
-NEON GRID is a browser-based 3D racing game prototype built with Three.js. The frontend is published with GitHub Pages; real-time private multiplayer is provided by a separate Colyseus server.
+NEON GRID is an evolving 3D arcade racing game for desktop and mobile browsers. The frontend is hosted with GitHub Pages. Private real-time multiplayer uses a separate Colyseus service.
 
-## Game features
+## Play
 
-- Five selectable 3D circuits with distinct curved layouts and environments: Neon Coastline (night city), Scorching Dunes (desert), Frostbite Pass (snowy mountains), Harbor Afterdark (industrial port), and Volcanic Rift (lava-lit volcanic island). Each rebuilds its road, kerbs, barriers, scenery, lighting and color palette.
-- Three imported sports-car models, with a garage selector and different AI vehicles.
-- Circuit selection in the desktop garage and one-tap circuit cycling on mobile. AI and player driving follow each track's curved geometry. Online rooms currently use Neon Coastline so every connected driver stays on the same layout.
+- Open the GitHub Pages game: https://germanl7.github.io/nuevo-/
+- Desktop: W / ↑ accelerate, S / ↓ brake, A-D / ← → steer, Space drift, Shift nitro, Esc pause.
+- Touch: on-screen steering, brake, drift, nitro and accelerator.
+
+## Current game systems
+
+- Three AI rivals per solo race, race position, standings, lap counter, timer, nitro, drift, pause and finish sequence.
+- Five selectable themed circuits: Neon Coastline, Scorching Dunes, Frostbite Pass, Harbor Afterdark and Volcanic Rift. Their road splines, shoulders, kerbs, barriers and environments are rebuilt when selected.
+- Animated hazards placed around the circuits: bowling pins, footballs, basketballs, swinging obstacles, giant hammers and spiked spheres. Impacts reduce speed and nitro and can push the player's car sideways.
+- Career garage with a starter vehicle and a growing collection of nine vehicle entries. Vehicles have handling, top-speed and acceleration ratings, unlock prices, upgrade levels and paint customization.
+- Persistent local career save in the current browser: credits, trophies, victories, owned cars, upgrades and paint.
+- Race rewards vary by finishing position. First place grants more credits and trophies.
+- Titan boss event unlocks after earning 10 trophies. Defeating the boss unlocks a special vehicle and a larger reward.
+- Three imported 3D vehicle assets are reused across the current garage roster; unique models, animated wheels and deeper body-part customization remain future work.
 - Arcade Rush and Pro Sim driving profiles.
-- Chase camera, dynamic field of view, speedometer, lap/time/position HUD, live standings and circuit minimap.
-- Five AI opponents in solo races.
-- Three-lap races, countdown, pause/resume, finish screen, drift score and local personal records per driving mode.
-- Keyboard and touch controls, including throttle, brake, steering, drift and nitro.
-- Private Colyseus rooms for up to eight pilots, room-code invitations and synchronized remote cars on the same circuit.
-- Adaptive rendering settings for touch devices and desktop browsers.
+- Private Colyseus rooms, room codes and synchronized remote cars. Online races are currently restricted to Neon Coastline.
 
-## Controls
+## Multiplayer deployment
 
-| Action | Keyboard | Touch |
-|---|---|---|
-| Accelerate | W / ↑ | GO |
-| Brake | S / ↓ | BRAKE |
-| Steer | A / ←, D / → | ◀ / ▶ |
-| Drift | Space | DRIFT |
-| Nitro | Shift | N₂O |
-| Pause / resume | Esc | Pause control |
+GitHub Pages only serves the game frontend. To enable online rooms, deploy the included server separately:
 
-## Publish the multiplayer server
+1. Create a Web Service in Render connected to this repository.
+2. Use `npm install` as the build command and `npm start` as the start command.
+3. Set `/health` as the health check path.
+4. After deployment, paste the service's HTTPS base URL into **SALA CON AMIGOS**.
 
-GitHub Pages serves the game files only. To enable online rooms, deploy the included server separately:
+The multiplayer service has not been production load-tested with multiple devices. A successful Pages deployment does not deploy the Colyseus server.
 
-1. Open Render and create a Web Service from this repository.
-2. Use the included `render.yaml` blueprint, or confirm these settings:
-   - Build command: `npm install`
-   - Start command: `npm start`
-   - Health check path: `/health`
-3. Wait for the first deployment to finish.
-4. Open the service's `/health` endpoint. A healthy service returns JSON containing `"ok": true`.
-5. Copy the service's HTTPS base URL without `/health`.
-6. In NEON GRID, open **SALA CON AMIGOS**, paste the server URL, choose a pilot name and create a private room. Friends use the same server URL and the room code to join.
-
-The free hosting tier may sleep while inactive, so the first connection after a quiet period can take longer. The game does not include an open text chat; the pilot name is the only user-provided text shared with the room.
-
-## Run the server locally
+## Run locally
 
 Requires Node.js 20 or newer.
 
-```bash
-npm install
-npm start
-```
+    npm install
+    npm start
 
-The server listens on port 2567 by default. For local testing, enter `http://localhost:2567` in the game server field.
+The server listens on port 2567 by default.
 
-## Verification and current limits
+## Known development limits
 
-GitHub Actions checks the server JavaScript, browser module syntax, and the server health endpoint on every push. A successful Pages workflow confirms publication of the static frontend; it does not deploy the multiplayer service to Render.
-
-This remains an evolving game prototype. Full track collision simulation, wheel animation, ranked matchmaking, persistent accounts, tournament systems, stronger anti-cheat protections, and real multi-device load testing are not yet implemented. The multiplayer server must be deployed and tested with multiple devices before online play can be considered production-ready.
+Career data is stored locally in the browser, not in a cloud account. Full collision physics for every AI driver, persistent online profiles, ranked matchmaking, tournaments, unique high-detail models for every garage entry, and multi-device production testing are not yet complete. This project is an actively evolving browser game, not a claim of parity with a commercial console/PC racing title.
