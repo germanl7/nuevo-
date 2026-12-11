@@ -628,6 +628,11 @@ function mountRealCar(group,index){
  if([4,5].includes(index)){const bar=new THREE.Mesh(new THREE.BoxGeometry(w*1.08,.2,.2),metal);bar.position.set(0,.52,len*.48);kit.add(bar);for(let n=0;n<4;n++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),neon);lamp.position.set((n-1.5)*.32,dims.y*.82,len*.22);kit.add(lamp)}}
  kit.add(spoiler);
  const sideBadge=new THREE.Mesh(new THREE.BoxGeometry(.045,.16,.42),neon);sideBadge.position.set(w*.51,.45,0);kit.add(sideBadge);const sideBadge2=sideBadge.clone();sideBadge2.position.x=-w*.51;kit.add(sideBadge2);
+ const rimMat=new THREE.MeshStandardMaterial({color:0xaebdca,metalness:.95,roughness:.18}),hubMat=new THREE.MeshStandardMaterial({color:0x1b2632,metalness:.8,roughness:.24});
+ for(const side of [-1,1])for(const axle of [-1,1]){
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.31,.055,8,24),rimMat.clone());rim.rotation.y=Math.PI/2;rim.position.set(side*w*.49,.36,axle*len*.29);rim.userData.rim=true;kit.add(rim);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.13,12),hubMat);hub.rotation.z=Math.PI/2;hub.position.set(side*(w*.49+.025),.36,axle*len*.29);kit.add(hub);
+ }
  group.add(kit);
  const glow=new THREE.Mesh(new THREE.CircleGeometry(.88,32),new THREE.MeshBasicMaterial({color:index%3===0?0x43cfff:0x8bd8ff,transparent:true,opacity:.13,depthWrite:false}));
  glow.rotation.x=-Math.PI/2;glow.position.y=.025;group.add(glow);
@@ -662,9 +667,9 @@ const CAR_SHOWCASE=[
 ];
 let selectedCar=0;
 const SAVE_KEY='neon-grid-career-v1';
-const defaultCareer={cash:2500,cups:0,wins:0,races:0,owned:[0],upgrades:{},colors:{},bossWins:0};
+const defaultCareer={cash:2500,cups:0,wins:0,races:0,owned:[0],upgrades:{},colors:{},rimColors:{},bossWins:0};
 let career;
-try{career={...defaultCareer,...JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')};career.owned=Array.isArray(career.owned)?career.owned:[0,1];career.upgrades=career.upgrades||{};career.colors=career.colors||{}}catch{career={...defaultCareer}}
+try{career={...defaultCareer,...JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')};career.owned=Array.isArray(career.owned)?career.owned:[0,1];career.upgrades=career.upgrades||{};career.colors=career.colors||{};career.rimColors=career.rimColors||{}}catch{career={...defaultCareer}}
 function saveCareer(){localStorage.setItem(SAVE_KEY,JSON.stringify(career));}
 function carLevel(i){return career.upgrades[i]||{handling:0,top:0,acc:0}}
 function carStats(i){const c=CAR_SHOWCASE[i],u=carLevel(i);return {handling:Math.min(5,c.handling+u.handling),top:Math.min(5,c.top+u.top),acc:Math.min(5,c.acc+u.acc)}}
@@ -720,15 +725,16 @@ function renderHub(){
  $('#garageGrid').innerHTML=CAR_SHOWCASE.map((c,i)=>{const owned=career.owned.includes(i),bossLocked=i===8&&career.bossWins<1,st=carStats(i),active=i===selectedCar;return '<article class="hub-car '+(active?'selected':'')+'"><small>'+c.category+(i===0?' · INICIAL':i===8?' · JEFE':'')+'</small><h3>'+c.name+'</h3><div class="hub-stars">★★★</div>'+[['MANEJO',st.handling],['VELOCIDAD',st.top],['ACELERACIÓN',st.acc]].map(([n,v])=>'<div class="hub-bars"><span>'+n+'</span><i><b style="width:'+v*20+'%"></b></i><strong>'+v+'</strong></div>').join('')+'<div class="hub-actions"><button data-car="'+i+'" class="'+(owned?'primary-action':'')+'">'+(owned?(active?'SELECCIONADO':'ELEGIR'):bossLocked?'BOSS LOCKED':'COMPRAR · '+c.price.toLocaleString('es-CO'))+'</button></div></article>'}).join('');
  $('#garageActions').innerHTML='<button id="upgradeHandling">UPGRADE MANEJO · 900</button><button id="upgradeTop">UPGRADE VELOCIDAD · 900</button><button id="upgradeAcc">UPGRADE ACELERACIÓN · 900</button>';
  const colors=['#19c8ed','#f44352','#ffbf36','#8b65ff','#e8edf2','#45d39b','#ff7a3d','#f28ac7','#9aff55','#ff7a9f','#a5b8cc','#ffdf70'];
- $('#paintActions').innerHTML='<span class="hub-muted" style="width:100%">PINTURA / selecciona un color</span>'+colors.map(c=>'<button class="hub-color" data-paint="'+c+'" style="background:'+c+'" aria-label="Pintura '+c+'"></button>').join('');
+ $('#paintActions').innerHTML='<span class="hub-muted" style="width:100%">CARROCERÍA / PINTURA</span>'+colors.map(c=>'<button class="hub-color" data-paint="'+c+'" style="background:'+c+'" aria-label="Pintura '+c+'"></button>').join('')+'<span class="hub-muted" style="width:100%;margin-top:12px">RINES / ACABADO</span>'+['#d7e5f2','#43dfff','#ffcb4d','#ff557a','#a58bff','#7dff9c'].map(c=>'<button class="hub-color" data-rim="'+c+'" style="background:'+c+'" aria-label="Rines '+c+'"></button>').join('');
  $('#upgradeInfo').textContent=CAR_SHOWCASE[selectedCar].name+' · Nivel de mejoras: '+Object.values(carLevel(selectedCar)).reduce((a,b)=>a+b,0)+' · Cada mejora cuesta 900 créditos.';
  document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.car),c=CAR_SHOWCASE[i];if(!career.owned.includes(i)){if(i===8&&career.bossWins<1){toast('DERROTA AL TITÁN PARA DESBLOQUEAR ESTE VEHÍCULO');return}if(c.price>career.cash){toast('NO TIENES CRÉDITOS SUFICIENTES');return}career.cash-=c.price;career.owned.push(i);saveCareer();toast('VEHÍCULO DESBLOQUEADO: '+c.name)}selectedCar=i;selectCar(i);renderHub()});
  for(const [id,key] of [['upgradeHandling','handling'],['upgradeTop','top'],['upgradeAcc','acc']])$('#'+id).onclick=()=>{const u=carLevel(selectedCar),base=CAR_SHOWCASE[selectedCar][key];if(base+u[key]>=5){toast('ESTADÍSTICA AL MÁXIMO');return}if(career.cash<900){toast('CRÉDITOS INSUFICIENTES');return}career.cash-=900;u[key]++;career.upgrades[selectedCar]=u;saveCareer();renderHub();toast('MEJORA INSTALADA')};
  document.querySelectorAll('[data-paint]').forEach(b=>b.onclick=()=>{career.colors[selectedCar]=b.dataset.paint;saveCareer();applyCarAppearance();toast('PINTURA APLICADA')});
+ document.querySelectorAll('[data-rim]').forEach(b=>b.onclick=()=>{career.rimColors[selectedCar]=b.dataset.rim;saveCareer();applyCarAppearance();toast('RINES PERSONALIZADOS')});
 }
 function applyCarAppearance(){
- const chosen=career.colors[selectedCar]||'#19c8ed',tint=new THREE.Color(chosen);
- playerCar.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.color.lerp(tint,.24)}});
+ const chosen=career.colors[selectedCar]||'#19c8ed',tint=new THREE.Color(chosen),rimTint=new THREE.Color(career.rimColors[selectedCar]||'#d7e5f2');
+ playerCar.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();if(o.userData.rim)o.material.color.copy(rimTint);else if(!/glass|window|rubber|tyre|tire|wheel|light/i.test((o.name||'')+' '+(o.material.name||'')))o.material.color.lerp(tint,.24)}});
 }
 const garageButton=document.createElement('button');garageButton.id='garageOpen';garageButton.className='btn secondary';garageButton.textContent='GARAGE / MEJORAS';document.querySelector('.actions').appendChild(garageButton);
 const eventsButton=document.createElement('button');eventsButton.id='eventsOpen';eventsButton.className='btn secondary';eventsButton.textContent='🏆 BOSS FIGHT';document.querySelector('.actions').appendChild(eventsButton);
