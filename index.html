@@ -519,6 +519,14 @@ button,a{ -webkit-tap-highlight-color:transparent }
 }
 @media(prefers-reduced-motion:reduce){.world-page.active{animation:none}}
 
+
+/* Track cards show the actual distinct circuit silhouette. */
+.world-track .track-map{position:absolute;right:18px;top:22px;width:42%;height:42%;overflow:visible;opacity:.96;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--track),transparent 15%))}
+.track-map-shadow{fill:none;stroke:var(--track);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;opacity:.3}
+.track-map-line{fill:none;stroke:#f1f8ff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 1.6}
+.track-map circle{fill:var(--acid);stroke:#071018;stroke-width:1.2}
+.world-track .track-description{display:block;margin-top:8px;max-width:270px;color:#d4e0e9;font-size:9px;line-height:1.45;letter-spacing:.1px}
+@media(max-width:700px){.world-track{min-height:225px}.world-track .track-no{top:17px;left:17px;font-size:29px}.world-track .track-map{right:12px;top:15px;width:43%;height:40%}.world-track .track-data{left:16px;right:12px;bottom:16px}.world-track strong{font-size:20px}.world-track small{font-size:7px;letter-spacing:1px}.world-track .track-description{font-size:8px;line-height:1.35}.world-track .track-status{font-size:7px;margin-top:9px}}
 </style>
 </head>
 <body>
@@ -1100,14 +1108,14 @@ const saved=localStorage.getItem('neon-grid-server');if(saved)$('#serverUrl').va
 /* Screen navigation: independent game destinations, shared 3D world */
 const worldUI=$('#worldUI'),worldPages={home:$('#worldHome'),garage:$('#worldGarage'),tracks:$('#worldTracks'),career:$('#worldCareer')};
 const worldTrackMeta=[
- ['NEON COASTLINE','PACIFIC MEGACITY','NIGHT / CITY','#087f9c','CIUDAD COSTERA · NOCHE'],
- ['SCORCHING DUNES','ATACAMA DESERT','SUNSET / DESERT','#a85a2c','DUNAS · ATARDECER'],
- ['FROSTBITE PASS','ALPINE SUMMIT','SNOW / MOUNTAIN','#497d9b','MONTAÑA · NIEVE'],
- ['HARBOR AFTERDARK','NEON INDUSTRIAL PORT','RAIN / HARBOR','#168b78','PUERTO · LLUVIA'],
- ['VOLCANIC RIFT','ISLA DEL FUEGO','LAVA / NIGHT','#a83b25','VOLCÁN · LAVA'],
- ['SUGAR RUSH','CANDY KINGDOM','CANDY / DAYLIGHT','#d64e9b','DULCES · COLORES'],
- ['ORBITAL RUN','DEEP SPACE STATION','SPACE / ZERO GRAVITY','#7158c8','ESTACIÓN ESPACIAL · ÓRBITA'],
- ['BLOCK CITY','PIXEL METROPOLIS','BLOCK / NEON','#62a948','CIUDAD DE BLOQUES · NEÓN']
+ ['NEON COASTLINE','PACIFIC MEGACITY','NIGHT / CITY','#087f9c','CIUDAD COSTERA · NOCHE','Autopistas elevadas, rascacielos y curva junto al puerto.'],
+ ['SCORCHING DUNES','ATACAMA DESERT','SUNSET / DESERT','#a85a2c','DUNAS · ATARDECER','Cañones de roca, arena abierta y un arco del desierto.'],
+ ['FROSTBITE PASS','ALPINE SUMMIT','SNOW / MOUNTAIN','#497d9b','MONTAÑA · NIEVE','Picos nevados, pasos estrechos y puente de montaña.'],
+ ['HARBOR AFTERDARK','NEON INDUSTRIAL PORT','RAIN / HARBOR','#168b78','PUERTO · LLUVIA','Terminal de contenedores, grúas y luces sobre el agua.'],
+ ['VOLCANIC RIFT','ISLA DEL FUEGO','LAVA / NIGHT','#a83b25','VOLCÁN · LAVA','Cráter encendido, grietas de lava y roca volcánica.'],
+ ['SUGAR RUSH','CANDY KINGDOM','CANDY / DAYLIGHT','#d64e9b','DULCES · COLORES','Arcos de caramelo, piruletas gigantes y paisaje dulce.'],
+ ['ORBITAL RUN','DEEP SPACE STATION','SPACE / ZERO GRAVITY','#7158c8','ESTACIÓN ESPACIAL · ÓRBITA','Anillos orbitales, torres espaciales y estructuras flotantes.'],
+ ['BLOCK CITY','PIXEL METROPOLIS','BLOCK / NEON','#62a948','CIUDAD DE BLOQUES · NEÓN','Distrito geométrico, edificios cúbicos y señalización luminosa.']
 ];
 function updateWorldStats(){
  $('#worldWallet').textContent='◈ '+career.cash.toLocaleString('es-CO')+' CR';
@@ -1124,7 +1132,11 @@ function showWorldPage(name){
 }
 document.querySelectorAll('.world-nav [data-page]').forEach(b=>b.onclick=()=>showWorldPage(b.dataset.page));
 function renderWorldTracks(){
- $('#worldTrackGrid').innerHTML=worldTrackMeta.map((t,i)=>'<button class="world-track '+(i===selectedTrack?'selected':'')+'" data-world-track="'+i+'" style="--track:'+t[3]+'"><span class="track-no">0'+(i+1)+'</span><span class="track-data"><strong>'+t[0]+'</strong><small>'+t[1]+'</small><span class="track-status">'+(i===selectedTrack?'✓ SELECCIONADO':t[2])+'</span></span></button>').join('');
+ $('#worldTrackGrid').innerHTML=worldTrackMeta.map((t,i)=>{
+  const points=TRACKS[i].points,xs=points.map(p=>p[0]),zs=points.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
+  const route=points.map((p,n)=>((n?'L ':'M ')+(10+(p[0]-minX)/Math.max(1,maxX-minX)*80).toFixed(1)+' '+(8+(p[1]-minZ)/Math.max(1,maxZ-minZ)*56).toFixed(1))).join(' ')+' Z';
+  return '<button class="world-track '+(i===selectedTrack?'selected':'')+'" data-world-track="'+i+'" style="--track:'+t[3]+'"><span class="track-no">0'+(i+1)+'</span><svg class="track-map" viewBox="0 0 100 72" aria-hidden="true"><path class="track-map-shadow" d="'+route+'"/><path class="track-map-line" d="'+route+'"/><circle cx="50" cy="8" r="2.2"/></svg><span class="track-data"><strong>'+t[0]+'</strong><small>'+t[1]+'</small><span class="track-description">'+t[5]+'</span><span class="track-status">'+(i===selectedTrack?'✓ SELECCIONADO':t[2])+'</span></span></button>';
+ }).join('');
  document.querySelectorAll('[data-world-track]').forEach(b=>b.onclick=()=>{selectTrack(Number(b.dataset.worldTrack));renderWorldTracks();updateWorldTrackLabel()});
  updateWorldTrackLabel();
 }
