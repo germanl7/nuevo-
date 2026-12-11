@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b12"><meta name="description" content="RACE MASTER 3D — carreras 3D, circuitos, garaje y desafíos.">
+<meta name="theme-color" content="#080b12"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="description" content="RACE MASTER 3D — carreras 3D, circuitos, garaje y desafíos.">
 <title>RACE MASTER 3D — World Racing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -393,6 +393,129 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
 #modal .btn{cursor:pointer}
 #modal a.btn{display:inline-flex;align-items:center;justify-content:center}
 #modal a.btn:hover{border-color:#d8ff3e;color:#d8ff3e}
+
+/* MOBILE FIRST PASS — RACE MASTER 3D */
+:root{--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+button,a{ -webkit-tap-highlight-color:transparent }
+#scene,#scene canvas{touch-action:pan-y}
+#worldUI{min-height:100svh}
+.world-top{gap:12px}
+.world-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.world-nav::-webkit-scrollbar{display:none}
+.world-page{overscroll-behavior:contain}
+.world-primary,.world-secondary,.world-track-footer button,.world-feature button{min-height:46px}
+.race-pause,.race-fullscreen{width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff40;background:#08131ddd;color:#f4f8fc;font-size:19px;backdrop-filter:blur(12px);border-radius:12px;pointer-events:auto}
+.race-fullscreen{color:var(--acid);font-size:17px}
+.race-mobile button{user-select:none;-webkit-user-select:none;touch-action:none}
+.race-mobile button:active{transform:scale(.94);background:#d8ff3e35;border-color:var(--acid)}
+#mobileControls{padding-bottom:calc(4px + var(--safe-b))}
+#worldUI .world-page{scrollbar-width:thin;scrollbar-color:#d8ff3e55 transparent}
+@media(max-width:700px){
+ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;overscroll-behavior:none}
+ #scene{position:fixed;inset:0}
+ #worldUI{height:100svh;min-height:100svh;padding:calc(9px + var(--safe-t)) 13px calc(9px + var(--safe-b));gap:0}
+ .world-top{height:58px;min-height:58px;gap:7px}
+ .world-logo{font-size:19px;letter-spacing:1.2px;white-space:nowrap}
+ .world-logo small{font-size:6px!important;letter-spacing:1.5px!important}
+ .world-nav{gap:3px;flex:1;justify-content:flex-end}
+ .world-nav button{padding:10px 9px;font-size:8px;letter-spacing:.7px;white-space:nowrap}
+ .world-wallet{font-size:10px;white-space:nowrap}
+ .world-page{padding:14px 0 22px;overflow-y:auto;min-height:0}
+ .world-home{height:auto;min-height:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:16px}
+ .world-home>div:first-child{padding:7px 4px}
+ .world-kicker{font-size:8px;letter-spacing:2px}
+ .world-home h1{font-size:clamp(58px,15vw,88px);line-height:.78;letter-spacing:-2px;margin:15px 0 16px}
+ .world-home p{font-size:12px;line-height:1.65;max-width:470px;margin:0}
+ .world-cta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:17px}
+ .world-cta button{padding:13px 9px;font-size:9px;min-height:49px}
+ .world-feature{padding:16px!important;width:100%;max-width:none!important}
+ .world-feature .feature-num{font-size:38px}
+ .world-feature h2{font-size:22px}
+ .world-feature p{font-size:11px;line-height:1.5}
+ .world-heading{display:flex;flex-direction:column;gap:8px;margin-bottom:15px}
+ .world-heading h2{font-size:34px;line-height:.95;margin:8px 0}
+ .world-heading p{font-size:11px;line-height:1.6;margin:0}
+ .world-track-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .world-track-footer{position:sticky;bottom:-22px;margin:12px -2px -22px;padding:12px 4px calc(12px + var(--safe-b));background:linear-gradient(0deg,#070c14 75%,#070c14e8);z-index:2;display:flex;gap:8px;align-items:center}
+ .world-track-footer strong{font-size:11px}
+ .world-track-footer button{font-size:8px;padding:10px;min-height:44px}
+ .world-career-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .world-metric{padding:14px}
+ .world-metric strong{font-size:30px}
+ .world-garage-host{width:100%;min-width:0}
+ .world-garage-host .garage-layout{grid-template-columns:1fr!important}
+ .world-garage-host .garage-grid,.world-garage-host .garage-cars{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .race-hud{padding:calc(9px + var(--safe-t)) 9px 0}
+ .race-top{gap:5px}
+ .race-left{gap:5px}
+ .race-chip{min-width:59px;padding:6px 7px;border-radius:8px}
+ .race-chip small{font-size:7px;letter-spacing:1px}
+ .race-chip strong,.race-left .race-chip:first-child strong{font-size:20px}
+ .race-right{display:grid;grid-template-columns:auto auto;gap:5px;justify-items:end}
+ .race-right .race-chip{min-width:68px;padding:6px 7px}
+ .race-right .race-chip strong,.race-right .speed-line strong{font-size:22px}
+ .race-right .race-chip.speed-chip{min-width:86px}
+ .race-right .speed-line{gap:3px}
+ .race-right .speed-line small{font-size:7px}
+ .race-pause,.race-fullscreen{width:34px;height:34px;border-radius:9px;font-size:15px}
+ .minimap{width:76px;height:76px;padding:3px;border-radius:7px;grid-column:2;grid-row:1 / span 2}
+ .leaderboard{top:auto;left:9px;bottom:calc(105px + var(--safe-b));width:128px;padding:5px 0;border-radius:0 7px 7px 0;opacity:.9}
+ .leaderboard-head{font-size:6px;padding:0 7px 4px;letter-spacing:1px}
+ .leader-row{grid-template-columns:15px 15px 1fr auto;gap:3px;padding:4px 6px;font-size:9px}
+ .leader-row .rank{font-size:10px}
+ .leader-row .car-dot{width:12px;height:5px}
+ .race-mobile{left:9px;right:9px;bottom:calc(8px + var(--safe-b));align-items:end;gap:8px}
+ .race-mobile .steers{gap:7px}
+ .race-mobile button{width:54px;height:54px;font-size:15px;border-radius:16px;background:linear-gradient(145deg,#142538ed,#07111ded);box-shadow:0 7px 24px #0008}
+ .race-mobile .pedals{gap:6px}
+ .race-mobile .pedals button{width:48px;height:48px;font-size:9px;border-radius:14px}
+ .race-mobile .pedals .gas{width:67px;height:67px;font-size:14px;border-radius:50%;border-width:2px}
+ .race-mobile .pedals .nitro-btn{font-size:11px}
+ .pause-screen{padding:14px}
+ .pause-card{width:min(92vw,380px);padding:25px 20px}
+ .finish{padding:12px}
+ .finish-card{padding:25px 17px;width:min(94vw,430px)}
+ .finish-card h2{font-size:54px}
+ .finish-card p{font-size:11px;line-height:1.55}
+ .overlay{padding:10px;align-items:end}
+ .modal{max-height:88svh;overflow:auto;padding:23px 17px calc(20px + var(--safe-b));border-radius:16px 16px 8px 8px}
+ .modal h2{font-size:29px}
+ .modal p{font-size:11px}
+ .field{font-size:16px;min-height:46px}
+ .btn{min-height:44px;justify-content:center}
+}
+@media(max-width:390px){
+ .world-logo{font-size:16px}
+ .world-nav button{padding:9px 7px;font-size:7px}
+ .world-wallet{font-size:9px}
+ .race-mobile .steers button{width:48px;height:52px}
+ .race-mobile .pedals{gap:4px}
+ .race-mobile .pedals button{width:42px;height:46px}
+ .race-mobile .pedals .gas{width:60px;height:60px}
+ .leaderboard{width:112px}
+}
+@media(orientation:landscape) and (max-height:520px) and (pointer:coarse){
+ #worldUI{padding:5px 14px}
+ .world-top{height:44px;min-height:44px}
+ .world-logo{font-size:18px}
+ .world-page{padding:8px 0}
+ .world-home{display:grid;grid-template-columns:1.2fr .8fr;gap:15px;align-items:center}
+ .world-home h1{font-size:clamp(45px,10vh,66px);margin:8px 0}
+ .world-home p{font-size:10px}
+ .world-feature{padding:10px!important}
+ .world-feature .feature-num{font-size:25px}
+ .world-cta{margin-top:9px}
+ .race-hud{padding:5px 9px}
+ .race-right{display:flex}
+ .minimap{width:64px;height:64px}
+ .leaderboard{top:90px;bottom:auto;width:116px}
+ .race-mobile{bottom:5px}
+ .race-mobile button{width:45px;height:45px}
+ .race-mobile .pedals button{width:42px;height:42px}
+ .race-mobile .pedals .gas{width:53px;height:53px}
+}
+@media(prefers-reduced-motion:reduce){.world-page.active{animation:none}}
+
 </style>
 </head>
 <body>
@@ -434,7 +557,7 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
   <div class="race-chip"><small>TIME</small><strong id="raceTimer">00:00.0</strong></div>
  </div>
  <div class="race-right">
-  <button class="race-pause" id="pauseRace" type="button" aria-label="Pausar carrera">Ⅱ</button>
+  <button class="race-pause" id="pauseRace" type="button" aria-label="Pausar carrera">Ⅱ</button><button class="race-fullscreen" id="fullscreenRace" type="button" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
   <div class="race-chip"><small>POSICIÓN</small><strong id="positionReadout">1ST</strong></div>
   <div class="race-chip speed-chip"><small>VELOCIDAD</small><div class="speed-line"><strong id="speedReadout">000</strong><small>KM/H</small></div></div>
   <div class="minimap"><svg viewBox="0 0 160 150" aria-label="Mapa del circuito"><ellipse class="map-track" cx="80" cy="75" rx="58" ry="54"/><ellipse class="map-inner" cx="80" cy="75" rx="47" ry="43"/><circle class="map-rival" id="mapRival0" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival1" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival2" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival3" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival4" cx="80" cy="75" r="3.5"/><circle class="map-player" id="mapPlayer" cx="80" cy="129" r="5"/></svg></div>
@@ -469,7 +592,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x07111b);scene.f
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);camera.position.set(0,10,22);
 const isTouchDevice=matchMedia('(pointer:coarse)').matches;
 const renderer=new THREE.WebGLRenderer({antialias:!isTouchDevice,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,isTouchDevice?1.15:1.6));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,isTouchDevice?1.05:1.6));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=!isTouchDevice;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -864,7 +987,12 @@ $('#play').onclick=()=>{bossMode=false;beginRace()};$('#raceAgain').onclick=begi
 }
 $('#backMenu').onclick=()=>{worldUI.style.display='flex';disconnectOnline();state='menu';countToken++;$('#countdown').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');$('#finish').classList.remove('show');$('#raceHud').classList.remove('active');$('#scene').classList.remove('racing');$('#menu').style.display='flex';camera.fov=65;camera.updateProjectionMatrix();};
 $('#friends').onclick=()=>$('#modal').classList.add('show');$('#close').onclick=()=>$('#modal').classList.remove('show');$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('show')};
-document.querySelectorAll('[data-hold]').forEach(btn=>{const key=btn.dataset.hold;btn.addEventListener('pointerdown',e=>{e.preventDefault();touch[key]=true;btn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,()=>touch[key]=false))});
+document.querySelectorAll('[data-hold]').forEach(btn=>{const key=btn.dataset.hold;btn.addEventListener('contextmenu',e=>e.preventDefault());btn.addEventListener('pointerdown',e=>{e.preventDefault();touch[key]=true;try{btn.setPointerCapture(e.pointerId)}catch{}if(navigator.vibrate)navigator.vibrate(8)});['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>touch[key]=false))});
+const fullscreenButton=$('#fullscreenRace');
+fullscreenButton?.addEventListener('click',async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen?.();try{await screen.orientation?.lock?.('landscape')}catch{}}else await document.exitFullscreen?.()}catch{toast('La pantalla completa no está disponible en este navegador')}});
+document.addEventListener('fullscreenchange',()=>{if(fullscreenButton)fullscreenButton.textContent=document.fullscreenElement?'⤢':'⛶'});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){Object.keys(touch).forEach(k=>touch[k]=false);Object.keys(keys).forEach(k=>keys[k]=false)}});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}),{once:true})}
 const status=(msg,err=false)=>{const el=$('#connectionStatus');el.textContent=msg;el.style.borderLeftColor=err?'#ff6b6b':'#55e6ff'};
 function normalizeServer(v){let u=v.trim().replace(/\/$/,'');if(!/^https?:\/\//i.test(u))u='https://'+u;return u}
 function startOnline(room){
