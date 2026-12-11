@@ -30,10 +30,11 @@ main{display:flex;align-items:center;flex:1;min-height:0}.hero{width:min(470px,4
 <footer class="bottom"><div class="trackinfo"><div class="trackthumb">⌁</div><div><small>CIRCUITO DE PRUEBA / 01</small><strong>NEON COASTLINE</strong></div></div><div class="hint"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> CONDUCIR　 <span class="key">SPACE</span> FRENO DE MANO</div></footer>
 </div>
 <div class="hud" id="hud"><div class="hudtop"><div class="hudbox"><small>VUELTA</small><strong id="lap">01 / 03</strong></div><div class="hudbox"><small>TIEMPO</small><strong id="timer">00:00.0</strong></div><div class="hudbox"><small>MODO</small><strong id="hudmode">ARCADE</strong></div></div><div class="hudhelp"><span class="key">W</span> ACELERAR　<span class="key">S</span> FRENAR<br><span class="key">A</span><span class="key">D</span> GIRAR　<span class="key">SPACE</span> DERRAPE<br><span class="key">SHIFT</span> NITRO　<span class="key">ESC</span> SALIR</div><div class="speed"><strong id="speed">000</strong> <small>KM/H</small><div class="progress"><i id="nitro"></i></div><small>NITRO / CARGA</small></div></div>
-<div class="overlay" id="modal"><div class="modal"><button class="close" id="close">×</button><div class="eyebrow">MULTIJUGADOR / SALAS</div><h2>COMPITE CON TU CREW</h2><p>El sistema de salas está preparado como parte de la interfaz. La conexión real entre jugadores requiere desplegar el servidor multijugador; esta primera versión todavía no conecta pilotos por internet.</p><button class="btn primary" id="createRoom">＋ CREAR SALA DE PRUEBA</button><div id="roomresult" hidden><div class="roomcode" id="code">NG-0000</div><button class="btn secondary" id="copy">COPIAR CÓDIGO</button></div><p class="notice">Esta demo genera un código local. No invita todavía a otros jugadores ni crea una partida online real.</p></div></div>
+<div class="overlay" id="modal"><div class="modal"><button class="close" id="close">×</button><div class="eyebrow">MULTIJUGADOR / SALAS</div><h2>COMPITE CON TU CREW</h2><p>Conecta con el servidor mundial, crea una sala privada y comparte el código con tus amigos. Todos los pilotos de la sala verán los coches sincronizados.</p><label for="serverUrl" style="font-size:10px;color:#a9bacb;letter-spacing:1px">DIRECCIÓN DEL SERVIDOR</label><input class="field" id="serverUrl" placeholder="https://tu-servidor.onrender.com"><label for="pilotName" style="font-size:10px;color:#a9bacb;letter-spacing:1px">NOMBRE DE PILOTO</label><input class="field" id="pilotName" maxlength="16" placeholder="Tu nombre" value="Piloto"><button class="btn primary" id="createRoom">＋ CREAR SALA PRIVADA</button><div style="height:1px;background:#ffffff18;margin:18px 0"></div><label for="joinCode" style="font-size:10px;color:#a9bacb;letter-spacing:1px">CÓDIGO DE INVITACIÓN</label><input class="field" id="joinCode" placeholder="Pega el código de tu amigo"><button class="btn secondary" id="joinRoom">↗ UNIRME A UNA SALA</button><div id="roomresult" hidden><div class="roomcode" id="code">CÓDIGO</div><button class="btn secondary" id="copy">COPIAR CÓDIGO</button></div><p id="connectionStatus" class="notice">El servidor debe estar desplegado y activo para jugar online. La dirección se guarda en este navegador.</p></div></div>
 <div class="toast" id="toast"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { Client } from 'https://esm.sh/colyseus.js@0.16.22';
 const root=document.querySelector('#scene');const scene=new THREE.Scene();scene.background=new THREE.Color(0x07111b);scene.fog=new THREE.Fog(0x07111b,35,170);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,400);camera.position.set(0,8,18);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;root.appendChild(renderer.domElement);
@@ -45,17 +46,60 @@ for(const x of [-6.25,6.25]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.22
 const buildings=[];for(let i=0;i<70;i++){const side=i%2?1:-1,z=-130+Math.random()*170,h=5+Math.random()*25,w=3+Math.random()*6;const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.55+Math.random()*.12,.25,.12+Math.random()*.1),metalness:.45,roughness:.55}));m.position.set(side*(12+Math.random()*25),h/2,z);scene.add(m);buildings.push(m);for(let j=0;j<5;j++){const win=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.8),new THREE.MeshBasicMaterial({color:Math.random()>.5?0x39cfff:0xffbb66}));win.position.set(m.position.x-side*(w/2+.07),1+j*1.5,z);scene.add(win)}}
 const car=new THREE.Group();scene.add(car);const paint=new THREE.MeshStandardMaterial({color:0x17bfe5,metalness:.8,roughness:.22});const dark=new THREE.MeshStandardMaterial({color:0x10151b,metalness:.45,roughness:.35});const glass=new THREE.MeshPhysicalMaterial({color:0x152c3a,metalness:.4,roughness:.12,clearcoat:1});const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.48,3.8),paint);body.position.y=.72;body.castShadow=true;car.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.42,.58,1.8),glass);cabin.position.set(0,1.18,-.12);car.add(cabin);const hood=new THREE.Mesh(new THREE.BoxGeometry(1.72,.18,1.05),paint);hood.position.set(0,.94,1.22);car.add(hood);for(const x of [-.98,.98])for(const z of [-1.22,1.22]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,24),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);car.add(wheel)}for(const x of [-.65,.65]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.38,.12,.05),new THREE.MeshBasicMaterial({color:0xb7f5ff}));lamp.position.set(x,.78,1.94);car.add(lamp)}car.position.set(0,0,7);
 const rings=[];for(let i=0;i<8;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(7.2,.07,8,64),new THREE.MeshBasicMaterial({color:i%2?0x55e6ff:0xc4ff57}));ring.rotation.x=Math.PI/2;ring.position.set(0,.05,-18-i*18);scene.add(ring);rings.push(ring)}
-let mode='arcade',playing=false,speed=0,steer=0,nitro=100,start=0,elapsed=0,drift=0;const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape'&&playing)stopGame()});addEventListener('keyup',e=>keys[e.code]=false);
+let mode='arcade',playing=false,speed=0,steer=0,nitro=100,start=0,elapsed=0,drift=0;let multiplayerRoom=null,networkTimer=null;const remoteCars=new Map();const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape'&&playing)stopGame()});addEventListener('keyup',e=>keys[e.code]=false);
 const $=s=>document.querySelector(s);function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400)}
 document.querySelectorAll('.mode').forEach(el=>el.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));el.classList.add('active');mode=el.dataset.mode;toast(mode==='arcade'?'Modo arcade seleccionado':'Modo simulación seleccionado')});
 $('#play').onclick=()=>{playing=true;start=performance.now();elapsed=0;speed=0;nitro=100;$('#menu').style.display='none';$('#hud').classList.add('show');$('#hudmode').textContent=mode==='arcade'?'ARCADE':'SIM';toast('Prueba iniciada · ¡A correr!')};
-function stopGame(){playing=false;$('#menu').style.display='flex';$('#hud').classList.remove('show');car.position.set(0,0,7);car.rotation.set(0,0,0);speed=0}
+function stopGame(){playing=false;if(multiplayerRoom){multiplayerRoom.leave();multiplayerRoom=null;}if(networkTimer){clearInterval(networkTimer);networkTimer=null;}for(const obj of remoteCars.values())scene.remove(obj);remoteCars.clear();$('#menu').style.display='flex';$('#hud').classList.remove('show');car.position.set(0,0,7);car.rotation.set(0,0,0);speed=0}
 $('#friends').onclick=()=>$('#modal').classList.add('show');$('#close').onclick=()=>$('#modal').classList.remove('show');$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('show')};
-$('#createRoom').onclick=()=>{$('#roomresult').hidden=false;$('#code').textContent='NG-'+Math.random().toString(36).slice(2,6).toUpperCase()};
+const status=(message,isError=false)=>{const el=$('#connectionStatus');el.textContent=message;el.style.borderLeftColor=isError?'#ff6b6b':'#55e6ff';};
+function normalizeServer(value){let url=value.trim().replace(/\/$/,'');if(!/^https?:\/\//i.test(url))url='https://'+url;return url}
+function startOnline(room){
+  multiplayerRoom=room;$('#roomresult').hidden=false;$('#code').textContent=room.roomId;$('#joinCode').value=room.roomId;
+  status('CONECTADO · '+room.state.players.size+' piloto(s) en la sala.');
+  room.onStateChange(state=>{
+    const seen=new Set();
+    state.players.forEach((p,id)=>{
+      seen.add(id);
+      if(id===room.sessionId){car.position.x=p.x;car.position.z=p.z+7;car.rotation.y=p.rotation;speed=p.speed;return;}
+      let other=remoteCars.get(id);
+      if(!other){other=car.clone(true);scene.add(other);remoteCars.set(id,other);}
+      other.position.set(p.x,0,p.z+7);other.rotation.y=p.rotation;
+    });
+    for(const [id,obj] of remoteCars){if(!seen.has(id)){scene.remove(obj);remoteCars.delete(id);}}
+    status('EN LÍNEA · '+state.players.size+'/8 pilotos · '+(state.phase==='racing'?'CARRERA ACTIVA':'ESPERANDO'));
+  });
+  room.onLeave(()=>{status('Te desconectaste de la sala.',true);multiplayerRoom=null;if(networkTimer){clearInterval(networkTimer);networkTimer=null;}});
+  room.onError((code,message)=>status('Error de conexión: '+(message||code),true));
+  room.send('ready');
+  if(networkTimer)clearInterval(networkTimer);
+  networkTimer=setInterval(()=>{
+    if(!multiplayerRoom)return;
+    const left=keys.KeyA||keys.ArrowLeft,right=keys.KeyD||keys.ArrowRight;
+    multiplayerRoom.send('input',{steer:(right?1:0)-(left?1:0),throttle:(keys.KeyW||keys.ArrowUp)?1:0,brake:(keys.KeyS||keys.ArrowDown)?1:0});
+  },50);
+  playing=true;start=performance.now();elapsed=0;$('#menu').style.display='none';$('#hud').classList.add('show');$('#hudmode').textContent=mode==='arcade'?'ARCADE':'SIM';
+}
+async function connectRoom(create){
+  const serverInput=$('#serverUrl');const raw=serverInput.value.trim();
+  if(!raw){status('Primero pega la dirección del servidor multijugador.',true);serverInput.focus();return;}
+  const serverUrl=normalizeServer(raw);localStorage.setItem('neon-grid-server',serverUrl);
+  const name=$('#pilotName').value.trim().slice(0,16)||'Piloto';
+  status('CONECTANDO AL SERVIDOR…');
+  try{
+    const client=new Client(serverUrl);
+    const room=create?await client.create('race',{name,mode}):await client.joinById($('#joinCode').value.trim(),{name});
+    startOnline(room);
+    toast(create?'Sala privada creada · comparte el código':'¡Te uniste a la carrera!');
+  }catch(error){status('No se pudo conectar. Revisa la dirección y que el servidor esté activo.',true);console.error(error);}
+}
+const savedServer=localStorage.getItem('neon-grid-server');if(savedServer)$('#serverUrl').value=savedServer;
+$('#createRoom').onclick=()=>connectRoom(true);
+$('#joinRoom').onclick=()=>connectRoom(false);
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#code').textContent);toast('Código copiado')}catch{toast('No se pudo copiar automáticamente')}};
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=performance.now()*.001;
-if(playing){const accel=keys.KeyW||keys.ArrowUp,brake=keys.KeyS||keys.ArrowDown,left=keys.KeyA||keys.ArrowLeft,right=keys.KeyD||keys.ArrowRight,boost=keys.ShiftLeft||keys.ShiftRight,hand=keys.Space;
-const max=mode==='arcade'?235:190,grip=mode==='arcade'?.82:.48;speed+=accel?(mode==='arcade'?95:62)*dt:0;speed-=brake?145*dt:32*dt;if(boost&&nitro>0&&speed>25){speed+=115*dt;nitro=Math.max(0,nitro-30*dt)}else nitro=Math.min(100,nitro+7*dt);speed=Math.max(0,Math.min(max,speed));const turn=(left?-1:0)+(right?1:0);steer+=(turn-steer)*Math.min(1,dt*5);const driftFactor=hand?.42:1;car.position.x+=steer*(speed/190)*grip*driftFactor*dt*8;car.position.x=THREE.MathUtils.clamp(car.position.x,-4.9,4.9);car.position.z-=speed*dt*.075;car.rotation.y=-steer*.18*(speed/100);car.rotation.z=-steer*(mode==='arcade'?.08:.035)*(speed/180)*(hand?1.7:1);car.position.y=Math.sin(t*12)*.018*(speed/100);camera.position.x+=(car.position.x*.32-camera.position.x)*dt*2;camera.position.z=car.position.z+13;camera.position.y=7.5+speed*.006;camera.lookAt(car.position.x*.65,.7,car.position.z-12);elapsed=(performance.now()-start)/1000;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=(elapsed%60).toFixed(1).padStart(4,'0');$('#timer').textContent=mm+':'+ss;$('#speed').textContent=String(Math.round(speed)).padStart(3,'0');$('#nitro').style.width=nitro+'%';if(car.position.z<-115){car.position.z=7;toast('¡Vuelta completada!')}}
+if(playing){if(multiplayerRoom){const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=(elapsed%60).toFixed(1).padStart(4,'0');elapsed=(performance.now()-start)/1000;$('#timer').textContent=mm+':'+ss;$('#speed').textContent=String(Math.round(speed*3.6)).padStart(3,'0');$('#nitro').style.width='100%';camera.position.x+=(car.position.x*.32-camera.position.x)*dt*2;camera.position.z=car.position.z+13;camera.position.y=7.5+speed*.025;camera.lookAt(car.position.x*.65,.7,car.position.z-12);}else{const accel=keys.KeyW||keys.ArrowUp,brake=keys.KeyS||keys.ArrowDown,left=keys.KeyA||keys.ArrowLeft,right=keys.KeyD||keys.ArrowRight,boost=keys.ShiftLeft||keys.ShiftRight,hand=keys.Space;
+const max=mode==='arcade'?235:190,grip=mode==='arcade'?.82:.48;speed+=accel?(mode==='arcade'?95:62)*dt:0;speed-=brake?145*dt:32*dt;if(boost&&nitro>0&&speed>25){speed+=115*dt;nitro=Math.max(0,nitro-30*dt)}else nitro=Math.min(100,nitro+7*dt);speed=Math.max(0,Math.min(max,speed));const turn=(left?-1:0)+(right?1:0);steer+=(turn-steer)*Math.min(1,dt*5);const driftFactor=hand?.42:1;car.position.x+=steer*(speed/190)*grip*driftFactor*dt*8;car.position.x=THREE.MathUtils.clamp(car.position.x,-4.9,4.9);car.position.z-=speed*dt*.075;car.rotation.y=-steer*.18*(speed/100);car.rotation.z=-steer*(mode==='arcade'?.08:.035)*(speed/180)*(hand?1.7:1);car.position.y=Math.sin(t*12)*.018*(speed/100);camera.position.x+=(car.position.x*.32-camera.position.x)*dt*2;camera.position.z=car.position.z+13;camera.position.y=7.5+speed*.006;camera.lookAt(car.position.x*.65,.7,car.position.z-12);elapsed=(performance.now()-start)/1000;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=(elapsed%60).toFixed(1).padStart(4,'0');$('#timer').textContent=mm+':'+ss;$('#speed').textContent=String(Math.round(speed)).padStart(3,'0');$('#nitro').style.width=nitro+'%';if(car.position.z<-115){car.position.z=7;toast('¡Vuelta completada!')}}}
 else{car.position.x=Math.sin(t*.35)*.22;car.rotation.y=Math.sin(t*.4)*.025;camera.position.x+=(Math.sin(t*.22)*2.1-camera.position.x)*dt*.35;camera.position.y=8+Math.sin(t*.3)*.5;camera.position.z=18;camera.lookAt(0,.6,-17)}
 rings.forEach((r,i)=>{r.position.z+=playing?speed*dt*.075:0;if(r.position.z>15)r.position.z=-145});renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
