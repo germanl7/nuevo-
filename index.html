@@ -762,6 +762,28 @@ function buildTrack(){
   dashPose.position.set(p.x,.014,p.z);dashPose.rotation.set(0,Math.atan2(t.x,t.z),0);dashPose.updateMatrix();dashMesh.setMatrixAt(i,dashPose.matrix);
  }
  dashMesh.instanceMatrix.needsUpdate=true;trackGroup.add(dashMesh);
+ // Carriles adicionales y balizas reflectantes: la calzada deja de verse como una cinta vacía.
+ const laneDash=new THREE.InstancedMesh(new THREE.BoxGeometry(.095,.022,2.05),new THREE.MeshBasicMaterial({color:0xe9f4fa,transparent:true,opacity:.34}),152);
+ const lanePose=new THREE.Object3D();
+ for(let i=0;i<76;i++){
+  const a=i/76*Math.PI*2,t=trackCurve.getTangentAt(i/76),heading=Math.atan2(t.x,t.z);
+  for(let side=0;side<2;side++){
+   const offset=side===0?-ROAD*.27:ROAD*.27,p=ellipsePoint(a,offset);
+   lanePose.position.set(p.x,.018,p.z);lanePose.rotation.set(0,heading,0);lanePose.updateMatrix();laneDash.setMatrixAt(i*2+side,lanePose.matrix);
+  }
+ }
+ laneDash.instanceMatrix.needsUpdate=true;trackGroup.add(laneDash);
+ const studs=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,.075,.34),new THREE.MeshBasicMaterial({color:cfg.accent}),112);
+ const studPose=new THREE.Object3D();
+ for(let i=0;i<56;i++){
+  const a=i/56*Math.PI*2,t=trackCurve.getTangentAt(i/56),heading=Math.atan2(t.x,t.z);
+  for(let side=0;side<2;side++){
+   const p=ellipsePoint(a,side===0?-(ROAD/2+.55):(ROAD/2+.55));
+   studPose.position.set(p.x,.035,p.z);studPose.rotation.set(0,heading,0);studPose.updateMatrix();studs.setMatrixAt(i*2+side,studPose.matrix);
+  }
+ }
+ studs.instanceMatrix.needsUpdate=true;trackGroup.add(studs);
+
  makeRing(-ROAD/2-.14,-ROAD/2-.02,.005,edge,48);
  makeRing(ROAD/2+.02,ROAD/2+.14,.005,edge,48);
  // Continuous safety rails follow the actual racing line instead of a polygon of isolated posts.
