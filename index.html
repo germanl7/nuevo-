@@ -114,6 +114,29 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
  .race-bottom>div:first-child{padding-bottom:2px}
 }
 
+
+/* Final race HUD polish + pause controls */
+.race-pause{pointer-events:auto;width:42px;height:42px;display:grid;place-items:center;background:rgba(8,17,29,.9);border:1px solid #5adfff80;color:#72eaff;font:900 17px 'DM Sans';box-shadow:0 0 18px #26cfff35;cursor:pointer;transition:.2s}
+.race-pause:hover{background:#16334a;transform:translateY(-2px)}
+.pause-screen{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:rgba(2,6,12,.78);backdrop-filter:blur(12px);padding:18px}
+.pause-screen.show{display:grid}
+.pause-card{width:min(390px,100%);padding:30px;background:linear-gradient(145deg,#142538,#070d16);border:1px solid #62dfff66;box-shadow:0 25px 90px #000b;text-align:center}
+.pause-kicker{font-size:8px;letter-spacing:2.5px;color:#6fe7ff}
+.pause-card h2{font:900 58px/.9 'Barlow Condensed';margin:14px 0 8px}
+.pause-card p{font-size:12px;color:#9eafc0;margin:0 0 22px}
+.pause-card .btn{width:100%;justify-content:center;margin-top:8px}
+.leaderboard{border-left-color:#d8ff3e}
+.leader-row{grid-template-columns:20px 18px 1fr auto}
+.leader-row .gap{font-variant-numeric:tabular-nums}
+.minimap{border-radius:4px}
+@media(max-width:700px){
+ .race-pause{width:32px;height:32px;font-size:14px}
+ .race-right{display:grid;grid-template-columns:32px 1fr 1fr;gap:5px}
+ .race-right .race-chip{min-width:0}
+ .minimap{grid-column:2/4;justify-self:end;width:104px;height:96px}
+ .leaderboard{top:119px}
+}
+
 </style>
 </head>
 <body>
@@ -146,9 +169,10 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
   <div class="race-chip"><small>TIME</small><strong id="raceTimer">00:00.0</strong></div>
  </div>
  <div class="race-right">
+  <button class="race-pause" id="pauseRace" type="button" aria-label="Pausar carrera">Ⅱ</button>
   <div class="race-chip"><small>POSICIÓN</small><strong id="positionReadout">1ST</strong></div>
   <div class="race-chip speed-chip"><small>VELOCIDAD</small><div class="speed-line"><strong id="speedReadout">000</strong><small>KM/H</small></div></div>
-  <div class="minimap"><svg viewBox="0 0 160 150" aria-label="Mapa del circuito"><path class="map-track" d="M25 83 C14 54 28 23 59 19 C84 15 89 37 113 30 C143 21 151 48 131 65 C116 78 135 95 119 119 C102 144 75 130 63 113 C49 95 35 111 25 83Z"/><path class="map-inner" d="M25 83 C14 54 28 23 59 19 C84 15 89 37 113 30 C143 21 151 48 131 65 C116 78 135 95 119 119 C102 144 75 130 63 113 C49 95 35 111 25 83Z"/><circle class="map-rival" cx="59" cy="19" r="4"/><circle class="map-rival" cx="113" cy="30" r="4"/><circle class="map-rival" cx="131" cy="65" r="4"/><circle class="map-player" id="mapPlayer" cx="25" cy="83" r="5"/></svg></div>
+  <div class="minimap"><svg viewBox="0 0 160 150" aria-label="Mapa del circuito"><ellipse class="map-track" cx="80" cy="75" rx="58" ry="54"/><ellipse class="map-inner" cx="80" cy="75" rx="47" ry="43"/><circle class="map-rival" id="mapRival0" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival1" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival2" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival3" cx="80" cy="75" r="3.5"/><circle class="map-rival" id="mapRival4" cx="80" cy="75" r="3.5"/><circle class="map-player" id="mapPlayer" cx="80" cy="129" r="5"/></svg></div>
  </div>
 </div>
 <div class="leaderboard"><div class="leaderboard-head">LIVE RACE / STANDINGS</div><div id="leaderRows">
@@ -162,6 +186,7 @@ h1{font:900 clamp(70px,9.5vw,142px)/.76 'Barlow Condensed';letter-spacing:-3px;m
 <div class="race-bottom"><div><div class="nitro-orb"><div><b>↯</b>NITRO</div></div><div class="speedometer"><span id="speedReadoutBottom">000</span><br><span>KM/H</span></div><div class="nitro-wrap"><div class="nitro-label"><span>NITRO</span><span id="nitroPct">100%</span></div><div class="nitro-bar"><i id="nitroBar"></i></div></div></div></div>
 </div>
 <div class="countdown" id="countdown"><strong id="countText">3</strong></div>
+<div class="pause-screen" id="pauseScreen" aria-hidden="true"><div class="pause-card"><span class="pause-kicker">NEON GRID / RACE CONTROL</span><h2>PAUSA</h2><p>La carrera está detenida.</p><button class="btn primary" id="resumeRace" type="button">CONTINUAR CARRERA ↗</button><button class="btn secondary" id="pauseToMenu" type="button">SALIR AL MENÚ</button></div></div>
 <div class="race-mobile" id="mobileControls"><div class="steers"><button data-hold="left">◀</button><button data-hold="right">▶</button></div><div class="pedals"><button data-hold="drift">DRIFT</button><button class="nitro-btn" data-hold="nitro">N₂O</button><button class="gas" data-hold="gas">GO</button></div></div>
 <div class="finish" id="finish"><div class="finish-card"><div class="eyebrow">NEON GRID / RESULTADO</div><h2 id="finishTitle">RACE<br>COMPLETE</h2><p id="finishCopy">Has cruzado la línea de meta.</p><div class="finish-time" id="finishTime">00:00.0</div><button class="btn primary" id="raceAgain">VOLVER A CORRER　↗</button><button class="btn secondary" id="backMenu" style="margin:10px 0 0">MENÚ PRINCIPAL</button></div></div>
 <div class="toast" id="toast"></div>
@@ -207,10 +232,10 @@ const gantry=new THREE.Group();const beam=new THREE.Mesh(new THREE.BoxGeometry(R
 const startStripe=new THREE.Mesh(new THREE.BoxGeometry(ROAD,.045,1.3),mats.white);startStripe.position.set(0,.025,RZ);scene.add(startStripe);
 const checkpoints=[Math.PI/2,Math.PI,Math.PI*1.5,Math.PI*2];let nextCheckpoint=0;
 let mode='arcade',state='menu',speed=0,steer=0,nitro=100,progress=0,lap=0,startTime=0,elapsed=0,lastTime=0,driftScore=0,position=1,countToken=0;
-let networkRoom=null,networkTimer=null;const remoteCars=new Map();const keys={};const touch={};
+let networkRoom=null,networkTimer=null,pauseStartedAt=0;const remoteCars=new Map();const keys={};const touch={};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(msg){const e=$('#toast');e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)}
-addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&state==='race')pauseRace()});
+addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&(state==='race'||state==='paused'))pauseRace()});
 addEventListener('keyup',e=>keys[e.code]=false);
 document.querySelectorAll('.mode').forEach(el=>el.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));el.classList.add('active');mode=el.dataset.mode;toast(mode==='arcade'?'ARCADE RUSH seleccionado':'PRO SIM seleccionado')});
 function held(name,codes){return !!touch[name]||codes.some(k=>keys[k])}
@@ -234,16 +259,18 @@ const playerAngle=(progress%(Math.PI*2));for(const r of rivals){let d=Math.abs((
 }
 function updateStandings(){
  const field=[{name:'YOU',progress,lane:playerCar.userData.lane||0,color:'#18c5ed',me:true},...rivals.map(r=>({name:r.name,progress:r.progress,lane:r.lane,color:'#'+aiColors[rivals.indexOf(r)].toString(16).padStart(6,'0')}))].sort((a,b)=>b.progress-a.progress);
- const rows=$('#leaderRows');if(rows)rows.innerHTML=field.map((r,i)=>{const gap=i===0?'LEAD':'+'+Math.abs(field[0].progress-r.progress).toFixed(2);return '<div class="leader-row '+(r.me?'me':'')+'"><span class="rank">'+(i+1)+'</span><i class="car-dot" style="--car:'+r.color+'"></i><span>'+r.name+'</span><span class="gap">'+gap+'</span></div>'}).join('');
- const p=$('#mapPlayer');if(p){const a=progress%(Math.PI*2);p.setAttribute('cx',(80+58*Math.sin(a)).toFixed(1));p.setAttribute('cy',(75+55*Math.cos(a)).toFixed(1))}
+ const rows=$('#leaderRows');if(rows)rows.innerHTML=field.map((r,i)=>{const gap=i===0?'LEAD':'+'+(Math.abs(field[0].progress-r.progress)*66).toFixed(0)+'m';return '<div class="leader-row '+(r.me?'me':'')+'"><span class="rank">'+(i+1)+'</span><i class="car-dot" style="--car:'+r.color+'"></i><span>'+r.name+'</span><span class="gap">'+gap+'</span></div>'}).join('');
+ const p=$('#mapPlayer');if(p){const a=progress%(Math.PI*2);p.setAttribute('cx',(80+58*Math.sin(a)).toFixed(1));p.setAttribute('cy',(75+54*Math.cos(a)).toFixed(1))}
+ rivals.forEach((r,i)=>{const dot=$('#mapRival'+i);if(dot){const a=r.progress%(Math.PI*2);dot.setAttribute('cx',(80+58*Math.sin(a)).toFixed(1));dot.setAttribute('cy',(75+54*Math.cos(a)).toFixed(1))}})
 }
 function updateLap(){const completed=Math.floor(progress/(Math.PI*2));if(completed>lap){lap=completed;if(lap>=3){finishRace();return}toast('VUELTA '+(lap+1)+' / 03');$('#lapReadout').textContent=(lap+1)+'/3';}}
 function updateCamera(dt){const tangent=getPathTangent(progress);const behind=tangent.clone().multiplyScalar(-15);const target=playerCar.position.clone().add(behind).add(new THREE.Vector3(0,7.5,0));camera.position.lerp(target,1-Math.pow(.001,dt));const look=playerCar.position.clone().add(tangent.clone().multiplyScalar(11)).add(new THREE.Vector3(0,1.1,0));camera.lookAt(look);camera.updateProjectionMatrix()}
 function updateHud(){elapsed=(performance.now()-startTime)/1000;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=(elapsed%60).toFixed(1).padStart(4,'0');$('#raceTimer').textContent=mm+':'+ss;$('#speedReadout').textContent=String(Math.round(speed)).padStart(3,'0');$('#speedReadoutBottom').textContent=String(Math.round(speed)).padStart(3,'0');$('#nitroBar').style.width=nitro+'%';$('#nitroPct').textContent=Math.round(nitro)+'%';$('#lapReadout').textContent=(Math.min(lap+1,3))+'/3'}
-function beginRace(){state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');speed=0;nitro=100;progress=0;lap=0;nextCheckpoint=0;playerCar.userData.lane=0;playerCar.position.set(0,0,RZ);rivals.forEach((r,i)=>{r.progress=(i+1)*.008;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='1/3';$('#positionReadout').textContent='1ST';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 3 vueltas.');},550)}};setTimeout(tick,800)}
+function beginRace(){state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');speed=0;nitro=100;progress=0;lap=0;driftScore=0;position=1;nextCheckpoint=0;playerCar.userData.lane=0;playerCar.position.set(0,0,RZ);rivals.forEach((r,i)=>{r.progress=-(i+1)*.012;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='1/3';$('#positionReadout').textContent='1ST';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 3 vueltas.');},550)}};setTimeout(tick,800)}
 function finishRace(){state='finished';$('#countdown').classList.remove('show');$('#finish').classList.add('show');$('#finishTitle').innerHTML=position===1?'YOU ARE<br>THE CHAMPION':'RACE<br>COMPLETE';$('#finishCopy').textContent='Posición final: '+position+' de 6 · Puntos de derrape: '+Math.round(driftScore);$('#finishTime').textContent=$('#raceTimer').textContent}
-function pauseRace(){if(state==='race'){state='paused';toast('PAUSA · Pulsa Jugar para continuar')}else if(state==='paused'){state='race';lastTime=performance.now();toast('¡De vuelta a la pista!')}}
-$('#play').onclick=beginRace;$('#raceAgain').onclick=beginRace;$('#backMenu').onclick=()=>{state='menu';countToken++;$('#countdown').classList.remove('show');$('#finish').classList.remove('show');$('#raceHud').classList.remove('active');$('#scene').classList.remove('racing');$('#menu').style.display='flex';camera.fov=65;camera.updateProjectionMatrix();};
+function pauseRace(){if(state==='race'){state='paused';pauseStartedAt=performance.now();$('#pauseScreen').classList.add('show');$('#pauseScreen').setAttribute('aria-hidden','false')}else if(state==='paused'){startTime+=performance.now()-pauseStartedAt;state='race';$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');lastTime=performance.now()}}
+$('#pauseRace').onclick=pauseRace;$('#resumeRace').onclick=pauseRace;$('#pauseToMenu').onclick=()=>{$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');$('#backMenu').click()};
+$('#play').onclick=beginRace;$('#raceAgain').onclick=beginRace;$('#backMenu').onclick=()=>{state='menu';countToken++;$('#countdown').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');$('#finish').classList.remove('show');$('#raceHud').classList.remove('active');$('#scene').classList.remove('racing');$('#menu').style.display='flex';camera.fov=65;camera.updateProjectionMatrix();};
 $('#friends').onclick=()=>$('#modal').classList.add('show');$('#close').onclick=()=>$('#modal').classList.remove('show');$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('show')};
 document.querySelectorAll('[data-hold]').forEach(btn=>{const key=btn.dataset.hold;btn.addEventListener('pointerdown',e=>{e.preventDefault();touch[key]=true;btn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,()=>touch[key]=false))});
 const status=(msg,err=false)=>{const el=$('#connectionStatus');el.textContent=msg;el.style.borderLeftColor=err?'#ff6b6b':'#55e6ff'};
