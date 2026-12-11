@@ -1,0 +1,16 @@
+{
+  "name": "neon-grid-world-racing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NEON GRID — 3D racing prototype with an online multiplayer server foundation.",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "@colyseus/core": "^0.16.5",
+    "@colyseus/ws-transport": "^0.16.5",
+    "colyseus": "^0.16.5"
+  },
+  "engines": { "node": ">=20" }
+}
