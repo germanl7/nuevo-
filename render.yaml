@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: neon-grid-multiplayer
+    name: race-master-3d-multiplayer
     runtime: node
     plan: free
     buildCommand: npm install
