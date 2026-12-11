@@ -508,6 +508,17 @@ function ellipsePoint(a,r=0){
  return p.addScaledVector(normal,r);
 }
 const trackGroup=new THREE.Group();scene.add(trackGroup);
+let rampAngles=[Math.PI*.62,Math.PI*1.18,Math.PI*1.72],jumpHeight=0,jumpVelocity=0,jumpCooldown=0;
+function addJumpRamps(){
+ for(const a of rampAngles){
+  const p=ellipsePoint(a),t=trackCurve.getTangentAt(a/(Math.PI*2)),heading=Math.atan2(t.x,t.z),w=ROAD*.92,l=8,h=2.25;
+  const g=new THREE.BufferGeometry(),v=[-w/2,0,-l/2,w/2,0,-l/2,-w/2,0,l/2,w/2,0,l/2,-w/2,h,l/2,w/2,h,l/2];
+  g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex([0,2,1,1,2,3,2,4,3,3,4,5,0,1,4,1,5,4,0,4,2,1,3,5]);g.computeVertexNormals();
+  const ramp=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x283d52,metalness:.65,roughness:.32,emissive:0x0a3147,emissiveIntensity:.28,side:THREE.DoubleSide}));
+  ramp.position.copy(p);ramp.position.y=.02;ramp.rotation.y=heading;ramp.castShadow=true;ramp.receiveShadow=true;trackGroup.add(ramp);
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(w*.92,.09,.22),new THREE.MeshBasicMaterial({color:activeTrack().accent}));strip.position.set(0,h+.045,l/2-.5);ramp.add(strip);
+ }
+}
 function buildTrack(){
  const cfg=activeTrack();RX=cfg.rx;RZ=cfg.rz;ROAD=cfg.road;rebuildTrackCurve();
  scene.background=new THREE.Color(cfg.sky);scene.fog=new THREE.FogExp2(cfg.fog,.0022);
@@ -584,6 +595,7 @@ function buildTrack(){
  for(let i=0;i<12;i++){const light=new THREE.Mesh(new THREE.BoxGeometry(.42,.22,.3),i%2?mats.acid:mats.cyan);light.position.set(-5.5+i,6.65,0);gantry.add(light)}
  gantry.position.copy(start);gantry.position.y=0;gantry.rotation.y=heading;trackGroup.add(gantry);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(ROAD,.045,1.5),mats.white);stripe.position.copy(start);stripe.position.y=.025;stripe.rotation.y=heading;trackGroup.add(stripe);
+ addJumpRamps();
  $('#trackName').textContent=cfg.name;$('#trackRegion').textContent=cfg.region;$('#trackTag').textContent=cfg.tag;
  $('#trackNumber').textContent=String(selectedTrack+1).padStart(2,'0')+' / '+String(TRACKS.length).padStart(2,'0');$('#trackMini').textContent=String(selectedTrack+1).padStart(2,'0');$('#mobileTrackName').textContent=cfg.name.split(' ')[0];
  document.querySelectorAll('[data-track]').forEach(el=>el.classList.toggle('active',Number(el.dataset.track)===selectedTrack));
@@ -754,9 +766,12 @@ const max=(mode==='arcade'?265:218)*(1+(stats.top-3)*.055),acc=(mode==='arcade'?
 speed+=accel?acc*dt:0;speed-=brake?190*dt:0;speed-=(accel?2:24)*dt;
 if(boost&&nitro>0&&speed>45){speed+=(mode==='arcade'?155:105)*dt;nitro=Math.max(0,nitro-33*dt);playerCar.userData.exhaust.scale.z=3.8;if(playerCar.userData.exhaust.light)playerCar.userData.exhaust.light.intensity=5}else{nitro=Math.min(100,nitro+8*dt);playerCar.userData.exhaust.scale.z=1.7;if(playerCar.userData.exhaust.light)playerCar.userData.exhaust.light.intensity=0}
 speed=clamp(speed,0,max);const turn=(left?-1:0)+(right?1:0);steer+=(turn-steer)*Math.min(1,dt*(hand?3.2:5.5));
-const drift=hand&&speed>65;const p1=ellipsePoint(progress-.001),p2=ellipsePoint(progress+.001),radius=p2.distanceTo(p1)/.002;progress+=(speed/3.6)/radius*dt*(1+Math.abs(steer)*.12);
+const drift=hand&&speed>65;const p1=ellipsePoint(progress-.001),p2=ellipsePoint(progress+.001),radius=p2.distanceTo(p1)/.002,previousProgress=progress;progress+=(speed/3.6)/radius*dt*(1+Math.abs(steer)*.12);
+if(jumpCooldown>0)jumpCooldown-=dt;
+for(const rampAngle of rampAngles){const target=rampAngle+Math.floor(previousProgress/(Math.PI*2))*Math.PI*2;if(previousProgress<target&&progress>=target&&jumpCooldown<=0&&speed>72&&Math.abs(playerCar.userData.lane||0)<ROAD*.34){jumpVelocity=10.5;jumpCooldown=2.2;toast('¡SALTO PERFECTO!');break}}
+jumpVelocity-=24*dt;jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);if(jumpHeight===0)jumpVelocity=0;
 let lane=playerCar.userData.lane||0;lane+=steer*(speed/200)*grip*(drift?.9:1)*dt*7;lane=clamp(lane,-ROAD*.39,ROAD*.39);playerCar.userData.lane=lane;
-poseCar(playerCar,progress,lane);const tangent=getPathTangent(progress);playerCar.rotation.y=Math.atan2(tangent.x,tangent.z)-steer*.12*(speed/200);
+poseCar(playerCar,progress,lane);playerCar.position.y=.02+jumpHeight;const tangent=getPathTangent(progress);playerCar.rotation.y=Math.atan2(tangent.x,tangent.z)-steer*.12*(speed/200);
 playerCar.rotation.z=-steer*(speed/260)*(drift?.16:.055);playerCar.position.y=Math.abs(Math.sin(performance.now()*.018))*.025*(speed/200);
 if(drift)driftScore+=Math.abs(steer)*speed*dt*.7;
 if(boost&&speed>100&&nitro>0)camera.fov=THREE.MathUtils.lerp(camera.fov,72,dt*3);else camera.fov=THREE.MathUtils.lerp(camera.fov,65,dt*2);
@@ -783,7 +798,7 @@ function updateStandings(){
 function updateLap(){const completed=Math.floor(progress/(Math.PI*2));if(completed>lap){lap=completed;if(lap>=3){finishRace();return}toast('VUELTA '+(lap+1)+' / 03');$('#lapReadout').textContent=(lap+1)+'/3';}}
 function updateCamera(dt){const tangent=getPathTangent(progress);const behind=tangent.clone().multiplyScalar(-15);const target=playerCar.position.clone().add(behind).add(new THREE.Vector3(0,7.5,0));camera.position.lerp(target,1-Math.pow(.001,dt));const look=playerCar.position.clone().add(tangent.clone().multiplyScalar(11)).add(new THREE.Vector3(0,1.1,0));camera.lookAt(look);camera.updateProjectionMatrix()}
 function updateHud(){elapsed=(performance.now()-startTime)/1000;const mm=String(Math.floor(elapsed/60)).padStart(2,'0'),ss=(elapsed%60).toFixed(1).padStart(4,'0');$('#raceTimer').textContent=mm+':'+ss;$('#speedReadout').textContent=String(Math.round(speed)).padStart(3,'0');$('#speedReadoutBottom').textContent=String(Math.round(speed)).padStart(3,'0');$('#nitroBar').style.width=nitro+'%';$('#nitroPct').textContent=Math.round(nitro)+'%';$('#lapReadout').textContent=(Math.min(lap+1,3))+'/3'}
-function beginRace(){worldUI.style.display='none';resetObstacles();state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');speed=0;nitro=100;progress=0;lap=0;driftScore=0;position=1;nextCheckpoint=0;playerCar.userData.lane=0;poseCar(playerCar,0,0);rivals.forEach((r,i)=>{r.progress=-(i+1)*.012;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;if(bossMode&&i===0){r.name='TITAN';r.speed=mode==='arcade'?226:198;}else r.name=['VOLT','BLAZE','NOVA'][i];r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='1/3';$('#positionReadout').textContent='1ST';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 3 vueltas.');},550)}};setTimeout(tick,800)}
+function beginRace(){worldUI.style.display='none';resetObstacles();state='countdown';$('#menu').style.display='none';$('#hud').classList.remove('show');$('#raceHud').classList.add('active');$('#scene').classList.add('racing');$('#finish').classList.remove('show');$('#pauseScreen').classList.remove('show');$('#pauseScreen').setAttribute('aria-hidden','true');speed=0;nitro=100;progress=0;lap=0;driftScore=0;position=1;jumpHeight=0;jumpVelocity=0;jumpCooldown=0;nextCheckpoint=0;playerCar.userData.lane=0;poseCar(playerCar,0,0);rivals.forEach((r,i)=>{r.progress=-(i+1)*.012;r.speed=mode==='arcade'?178+Math.random()*45:145+Math.random()*35;if(bossMode&&i===0){r.name='TITAN';r.speed=mode==='arcade'?226:198;}else r.name=['VOLT','BLAZE','NOVA'][i];r.finished=false;poseCar(r.car,r.progress,r.lane)});$('#lapReadout').textContent='1/3';$('#positionReadout').textContent='1ST';let n=3;$('#countText').textContent=n;$('#countdown').classList.add('show');const token=++countToken;const tick=()=>{if(token!==countToken)return;if(n>1){n--;$('#countText').textContent=n;setTimeout(tick,800)}else{$('#countText').textContent='GO!';setTimeout(()=>{if(token!==countToken)return;$('#countdown').classList.remove('show');state='race';startTime=performance.now();lastTime=performance.now();toast('¡A fondo! Completa las 3 vueltas.');},550)}};setTimeout(tick,800)}
 function finishRace(){
  state='finished';$('#countdown').classList.remove('show');$('#finish').classList.add('show');
  const wasBoss=bossMode;$('#finishTitle').innerHTML=wasBoss?(position===1?'BOSS<br>DEFEATED':'BOSS<br>ESCAPED'):'FINISH';
