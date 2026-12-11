@@ -605,7 +605,7 @@ const isTouchDevice=matchMedia('(pointer:coarse)').matches;
 const renderer=new THREE.WebGLRenderer({antialias:!isTouchDevice,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,isTouchDevice?1.05:1.6));
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=!isTouchDevice;renderer.shadowMap.autoUpdate=!isTouchDevice;renderer.info.autoReset=true;
+renderer.shadowMap.enabled=!isTouchDevice;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -711,6 +711,15 @@ function buildTrack(){
  makeRing(-ROAD/2-.95,-ROAD/2-.12,-.095,mats.kerb,44);
  makeRing(ROAD/2+.12,ROAD/2+.95,-.095,mats.kerb,44);
  makeRing(-ROAD/2,ROAD/2,-.12,mats.asphalt,38);
+ // Dashed racing line: one instanced draw keeps the road readable without hundreds of draw calls.
+ const dashMaterial=new THREE.MeshBasicMaterial({color:0xc8d5df,transparent:true,opacity:.42});
+ const dashMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,.018,2.25),dashMaterial,76);
+ const dashPose=new THREE.Object3D();
+ for(let i=0;i<76;i++){
+  const a=i/76*Math.PI*2,p=ellipsePoint(a),t=trackCurve.getTangentAt(i/76);
+  dashPose.position.set(p.x,.014,p.z);dashPose.rotation.set(0,Math.atan2(t.x,t.z),0);dashPose.updateMatrix();dashMesh.setMatrixAt(i,dashPose.matrix);
+ }
+ dashMesh.instanceMatrix.needsUpdate=true;trackGroup.add(dashMesh);
  makeRing(-ROAD/2-.14,-ROAD/2-.02,.005,edge,48);
  makeRing(ROAD/2+.02,ROAD/2+.14,.005,edge,48);
  // Continuous safety rails follow the actual racing line instead of a polygon of isolated posts.
