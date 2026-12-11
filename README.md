@@ -1,46 +1,49 @@
-# NEON GRID — World Racing
+# RACE MASTER 3D
 
-NEON GRID is an evolving 3D arcade racing game for desktop and mobile browsers. The frontend is hosted with GitHub Pages. Private real-time multiplayer uses a separate Colyseus service.
+Juego de carreras 3D para navegador, pensado para escritorio y móvil. La experiencia se renderiza en Three.js y el proyecto incluye un servidor Colyseus independiente para salas online.
 
-## Play
+## Jugar
 
-- Open the GitHub Pages game: https://germanl7.github.io/nuevo-/
-- Desktop: W / ↑ accelerate, S / ↓ brake, A-D / ← → steer, Space drift, Shift nitro, Esc pause.
-- Touch: on-screen steering, brake, drift, nitro and accelerator.
+https://germanl7.github.io/nuevo-/
 
-## Current game systems
+**Controles de escritorio:** W / ↑ acelerar, S / ↓ frenar, A-D / ← → girar, Espacio derrapar, Shift nitro, Esc pausar.
 
-- Three AI rivals per solo race, race position, standings, lap counter, timer, nitro, drift, pause and finish sequence.
-- Five selectable themed circuits: Neon Coastline, Scorching Dunes, Frostbite Pass, Harbor Afterdark and Volcanic Rift. Their road splines, shoulders, kerbs, barriers and environments are rebuilt when selected.
-- Animated hazards placed around the circuits: bowling pins, footballs, basketballs, swinging obstacles, giant hammers and spiked spheres. Impacts reduce speed and nitro and can push the player's car sideways.
-- Career garage with a starter vehicle and a growing collection of nine vehicle entries. Vehicles have handling, top-speed and acceleration ratings, unlock prices, upgrade levels and paint customization.
-- Persistent local career save in the current browser: credits, trophies, victories, owned cars, upgrades and paint.
-- Race rewards vary by finishing position. First place grants more credits and trophies.
-- Titan boss event unlocks after earning 10 trophies. Defeating the boss unlocks a special vehicle and a larger reward.
-- Three imported 3D vehicle assets are reused across the current garage roster; unique models, animated wheels and deeper body-part customization remain future work.
-- Arcade Rush and Pro Sim driving profiles.
-- Private Colyseus rooms, room codes and synchronized remote cars. Online races are currently restricted to Neon Coastline.
+**Controles táctiles:** botones de dirección, freno, derrape, nitro y acelerador en pantalla.
 
-## Multiplayer deployment
+## Contenido del juego
 
-GitHub Pages only serves the game frontend. To enable online rooms, deploy the included server separately:
+- Ocho circuitos temáticos: Neon Coastline, Scorching Dunes, Frostbite Pass, Harbor Afterdark, Volcanic Rift, Sugar Rush, Orbital Run y Block City.
+- Circuitos con trazados spline, bordillos, barreras, escenarios temáticos y rampas de salto con física de impulso y caída.
+- Obstáculos móviles: bolos, balones, balones de baloncesto, martillos y bolas con púas. Los impactos afectan la velocidad y el control.
+- Carreras individuales con tres rivales controlados por IA, tabla de posiciones, vueltas, cronómetro, nitro, derrape, pausa y llegada.
+- Garaje con nueve configuraciones de vehículo, estadísticas, desbloqueos, mejoras, kits visuales diferenciados y colores de pintura. La base de modelos importados sigue siendo de tres modelos 3D, reutilizados con modificaciones visuales por configuración; no son nueve modelos originales independientes.
+- Carrera profesional local: créditos, copas, victorias, vehículos, mejoras y colores guardados en el navegador.
+- Desafío del Titán al reunir diez copas.
+- Modos Arcade Rush y Pro Sim.
+- Prototipo multijugador Colyseus con salas privadas, códigos de sala y sincronización de coches remotos. La sincronización online actual está limitada al circuito Neon Coastline.
 
-1. Create a Web Service in Render connected to this repository.
-2. Use `npm install` as the build command and `npm start` as the start command.
-3. Set `/health` as the health check path.
-4. After deployment, paste the service's HTTPS base URL into **SALA CON AMIGOS**.
+## Multijugador online
 
-The multiplayer service has not been production load-tested with multiple devices. A successful Pages deployment does not deploy the Colyseus server.
+GitHub Pages publica solamente el juego del navegador. El servidor Colyseus debe estar desplegado como servicio Node independiente para habilitar partidas entre personas desde Internet.
 
-## Run locally
+El repositorio incluye `render.yaml` para desplegarlo en Render:
+- Build: `npm install`
+- Start: `npm start`
+- Health check: `/health`
 
-Requires Node.js 20 or newer.
+Después de desplegar el servicio, copia su URL HTTPS en el campo de servidor de **SALA CON AMIGOS** dentro del juego. El servicio aún requiere ese despliegue externo y pruebas con varios dispositivos; no se debe considerar activo el multijugador público hasta verificar la conexión real.
 
-    npm install
-    npm start
+## Ejecutar localmente
 
-The server listens on port 2567 by default.
+Requiere Node.js 20 o superior.
 
-## Known development limits
+```bash
+npm install
+npm start
+```
 
-Career data is stored locally in the browser, not in a cloud account. Full collision physics for every AI driver, persistent online profiles, ranked matchmaking, tournaments, unique high-detail models for every garage entry, and multi-device production testing are not yet complete. This project is an actively evolving browser game, not a claim of parity with a commercial console/PC racing title.
+El servidor usa el puerto `2567` por defecto (o el puerto definido por la plataforma).
+
+## Límites actuales
+
+La carrera profesional se guarda localmente en cada navegador, no en una cuenta en la nube. La IA y los obstáculos afectan principalmente al coche del jugador; todavía faltan colisiones completas entre todos los rivales, perfiles persistentes online, matchmaking global, clasificación competitiva y pruebas de carga de producción.
