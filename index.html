@@ -257,7 +257,7 @@ function updateDuel(){
  $('#duelCount').textContent=duel.count;
  $('#duelTimer').textContent=fmtTime(duel.seconds);
  $('#duelTrackFill').style.width=Math.max(0,Math.min(100,(duel.seconds/DUEL_DURATION)*100))+'%';
- $('#duelSave').hidden=duel.running||duel.count===0||duel.saved;
+ $('#duelSave').hidden=duel.running||duel.paused||duel.count===0||duel.saved;
  $('#duelRep').disabled=!duel.running;
  $('#duelPause').disabled=!duel.running&&!duel.paused;
  $('#duelPause').textContent=duel.paused?'REANUDAR':'PAUSAR';
