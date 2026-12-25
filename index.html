@@ -100,7 +100,9 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
  <div class="calendar panel"><div class="calendar-head"><strong id="monthLabel">MES ACTUAL</strong><span class="tag">DÍAS CON ACTIVIDAD</span></div><div class="calendar-grid" id="calendarGrid"></div></div>
  <div class="filters"><button class="filter-btn active" data-period="7">7 DÍAS</button><button class="filter-btn" data-period="30">30 DÍAS</button><button class="filter-btn" data-period="90">3 MESES</button></div>
  <div class="filters"><button class="filter-btn active" data-kind="Todos">TODOS</button><button class="filter-btn" data-kind="FLEXIONES">FLEXIONES</button><button class="filter-btn" data-kind="SENTADILLAS">SENTADILLAS</button><button class="filter-btn" data-kind="ZONA MEDIA">ZONA MEDIA</button><button class="filter-btn" data-kind="MOVILIDAD">MOVILIDAD</button></div>
- <div class="section-head"><h2>Actividad por día</h2><span>SESIONES GUARDADAS</span></div><div class="chart panel" id="activityChart"></div>
+ <div class="section-head"><h2>Tu constancia</h2><span>RESUMEN DE ACTIVIDAD</span></div>
+ <div class="progress-cards" style="margin-bottom:14px"><div class="progress-card panel"><div class="metric-number" id="activeDays">0</div><small>DÍAS ACTIVOS</small></div><div class="progress-card panel"><div class="metric-number" id="currentStreak">0</div><small>RACHA ACTUAL</small></div><div class="progress-card panel"><div class="metric-number" id="bestDay">—</div><small>DÍA CON MÁS SESIONES</small></div></div>
+ <div class="section-head"><h2>Actividad por día</h2><span id="chartCaption">ÚLTIMOS 7 DÍAS</span></div><div class="chart panel" id="activityChart"></div>
  <div class="section-head"><h2>Historial completo</h2><span id="historyCount">0 REGISTROS</span></div><div class="panel history" id="historyList"><div class="empty">Tu historial aparecerá aquí después de guardar una sesión.</div></div>
 </section>
 
@@ -111,7 +113,9 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   <div class="settings-card panel"><h3>PERFIL DE JUGADOR</h3><label class="field-label" for="nameInput">Nombre visible</label><input class="field" id="nameInput" maxlength="20" placeholder="Escribe tu nombre"><button class="btn btn-blue btn-block" id="saveName" style="margin-top:10px">GUARDAR NOMBRE</button><div class="setting-row"><span>Visibilidad</span><b>Solo en este dispositivo</b></div></div>
   <div class="settings-card panel"><h3>PREFERENCIAS</h3><div class="setting-row"><span>Efectos de sonido<small>Sonidos de interfaz</small></span><button class="toggle" id="soundToggle">SÍ</button></div><div class="setting-row"><span>Vibración<small>Si tu dispositivo lo permite</small></span><button class="toggle" id="vibeToggle">SÍ</button></div><div class="setting-row"><span>Idioma</span><b>Español</b></div><div class="setting-row"><span>Interfaz</span><b>ARENA AZUL</b></div></div>
   <div class="settings-card panel"><h3>PRIVACIDAD Y CÁMARA</h3><p class="muted">Tu perfil, puntos e historial se guardan en el almacenamiento local del navegador. No existe todavía una cuenta en línea ni sincronización entre dispositivos.</p><p class="muted">La cámara solo se activa después de que pulses el botón y concedas permiso. El vídeo no se graba ni se transmite desde esta página.</p></div>
-  <div class="settings-card panel"><h3>DATOS DE LA APLICACIÓN</h3><p class="muted">Puedes borrar el historial y los puntos de este navegador. Esta acción no se puede deshacer.</p><button class="btn btn-danger btn-block" id="clearData">BORRAR MIS DATOS LOCALES</button><div class="setting-row"><span>Versión</span><b>2.0 · POWER ZONE</b></div></div>
+  <div class="settings-card panel"><h3>DATOS DE LA APLICACIÓN</h3><p class="muted">Puedes borrar el historial y los puntos de este navegador. Esta acción no se puede deshacer.</p><button class="btn btn-blue btn-block" id="exportData">EXPORTAR MI PROGRESO</button>
+   <label class="btn btn-soft btn-block" for="importData" style="margin-top:9px">IMPORTAR COPIA DE SEGURIDAD</label><input id="importData" type="file" accept="application/json,.json" hidden>
+   <button class="btn btn-danger btn-block" id="clearData" style="margin-top:9px">BORRAR MIS DATOS LOCALES</button><div class="setting-row"><span>Versión</span><b>2.1 · POWER ZONE</b></div></div>
  </div>
 </section>
 </main>
@@ -129,7 +133,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const dateKey=d=>{const x=new Date(d);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-')};
 const today=()=>dateKey(new Date());
-const defaultState={name:'Invitado',xp:0,history:[],sound:false,vibe:false};
+const defaultState={name:'Atleta',xp:0,history:[],sound:false,vibe:false};
 function readState(){try{const x=JSON.parse(localStorage.getItem('power_zone_public_v2'));return x&&typeof x==='object'?{...defaultState,...x,history:Array.isArray(x.history)?x.history:[]}: {...defaultState}}catch{return {...defaultState}}}
 let state=readState(),exercise='push',cameraStream=null,session={running:false,startedAt:0,elapsed:0,reps:0,sets:0,tick:null},period=7,kind='Todos',duel={running:false,seconds:60,count:0,tick:null};
 const exercises={
@@ -148,7 +152,7 @@ function selectExercise(id){if(!exercises[id])return;exercise=id;renderTraining(
 $$('[data-exercise]').forEach(b=>b.addEventListener('click',()=>selectExercise(b.dataset.exercise)));
 function xpLevel(xp){const levels=[['NOVATO',0,100],['APRENDIZ',100,250],['CONSTANTE',250,500],['EXPLORADOR',500,850],['CAMPEÓN',850,1300],['ÉLITE',1300,2000]];let i=levels.findIndex((l,n)=>xp>=l[1]&&(n===levels.length-1||xp<levels[n+1][1]));if(i<0)i=0;const l=levels[i];return {name:l[0],from:l[1],to:l[2],next:i===levels.length-1?'Nivel élite':levels[i+1][0],roman:['I','II','III','IV','V','VI'][i]}}
 function dayRows(date){return state.history.filter(x=>x.date===date)}
-function renderIdentity(){const n=state.name||'Invitado';$('#topAvatar').textContent=n.slice(0,1).toUpperCase();$('#profileEmblem').textContent=n.slice(0,1).toUpperCase();$('#profileName').textContent=n;$('#duelName').textContent=n.toUpperCase();$('#duelAvatar').textContent=n.slice(0,1).toUpperCase();$('#nameInput').value=n;const l=xpLevel(state.xp||0);$('#rankName').textContent=l.name;$('#rankRoman').textContent=l.roman;$('#rankSubtitle').textContent=(state.xp||0)+' XP ACUMULADOS';$('#xpLabel').textContent=(state.xp||0)+' XP';$('#xpNext').textContent=(state.xp||0)+' / '+l.to+' XP';$('#nextRank').textContent='Siguiente: '+l.next;$('#xpFill').style.width=Math.min(100,Math.max(0,((state.xp-l.from)/(l.to-l.from))*100))+'%'}
+function renderIdentity(){const n=state.name||'Atleta';$('#topAvatar').textContent=n.slice(0,1).toUpperCase();$('#profileEmblem').textContent=n.slice(0,1).toUpperCase();$('#profileName').textContent=n;$('#duelName').textContent=n.toUpperCase();$('#duelAvatar').textContent=n.slice(0,1).toUpperCase();$('#nameInput').value=n;const l=xpLevel(state.xp||0);$('#rankName').textContent=l.name;$('#rankRoman').textContent=l.roman;$('#rankSubtitle').textContent=(state.xp||0)+' XP ACUMULADOS';$('#xpLabel').textContent=(state.xp||0)+' XP';$('#xpNext').textContent=(state.xp||0)+' / '+l.to+' XP';$('#nextRank').textContent='Siguiente: '+l.next;$('#xpFill').style.width=Math.min(100,Math.max(0,((state.xp-l.from)/(l.to-l.from))*100))+'%'}
 function renderArena(){renderIdentity();const rows=dayRows(today());const mins=rows.reduce((a,x)=>a+x.minutes,0);const week=new Date();week.setDate(week.getDate()-6);const activeDays=new Set(state.history.filter(x=>x.date>=dateKey(week)&&x.date<=today()).map(x=>x.date)).size;$('#missionSessions').textContent=rows.length+' / 1';$('#missionMinutes').textContent=mins+' min';$('#missionDays').textContent=activeDays+' días';$('#missionSets').textContent=state.history.length+' sesiones';$('#homeHistoryCount').textContent=state.history.length+' REGISTROS';const recent=state.history.slice(0,4);$('#homeHistory').innerHTML=recent.length?recent.map(x=>'<div class="history-row"><span>'+x.name+'<small>'+x.date+' · '+x.sets+' series</small></span><b>'+x.reps+' reps · '+x.minutes+' min</b></div>').join(''):'<div class="empty">Todavía no hay sesiones. Cuando registres tu primera actividad, aparecerá aquí.</div>'}
 function fmtTime(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function elapsed(){return session.elapsed+(session.running?Math.floor((Date.now()-session.startedAt)/1000):0)}
@@ -162,11 +166,50 @@ $('#setPlus').onclick=()=>{session.sets=Math.min(999,session.sets+1);updateSessi
 $('#setMinus').onclick=()=>{session.sets=Math.max(0,session.sets-1);updateSessionUI()};
 function resetSession(){session={running:false,startedAt:0,elapsed:0,reps:0,sets:0,tick:null};updateSessionUI()}
 function renderTraining(){const e=exercises[exercise];$('#selectedName').textContent=e.name;$('#selectedMeta').textContent=e.meta;$('#selectedDesc').textContent=e.desc;$('#selectedImage').src=e.img;$$('.exercise-card').forEach(b=>b.classList.toggle('selected',b.dataset.exercise===exercise));const rows=dayRows(today());$('#todayReps').textContent=rows.reduce((a,x)=>a+x.reps,0);$('#todaySessions').textContent=rows.length;const recent=state.history.slice(0,3);$('#trainingHistory').innerHTML=recent.length?recent.map(x=>'<div class="history-row"><span>'+x.name+'<small>'+x.date+'</small></span><b>'+x.reps+' reps</b></div>').join(''):'Aún no hay registros.';updateSessionUI()}
-$('#sessionSave').onclick=()=>{if(session.running)pauseSession();const secs=elapsed();if(secs<1&&session.reps===0&&session.sets===0){toast('Registra algo de tu sesión antes de guardarla.');return}const minutes=Math.max(1,Math.round(secs/60));state.history.unshift({id:Date.now(),date:today(),name:exercises[exercise].name,reps:session.reps,sets:session.sets,minutes,seconds:secs});state.xp=(state.xp||0)+10;save();resetSession();renderArena();renderTraining();renderProgress();toast('Sesión guardada · +10 XP');vibrate()};
+$('#sessionSave').onclick=()=>{if(session.running)pauseSession();const secs=elapsed();if(secs<1&&session.reps===0&&session.sets===0){toast('Registra algo de tu sesión antes de guardarla.');return}const minutes=Math.round((secs/60)*10)/10;state.history.unshift({id:Date.now(),date:today(),name:exercises[exercise].name,reps:session.reps,sets:session.sets,minutes,seconds:secs});state.xp=(state.xp||0)+10;save();resetSession();renderArena();renderTraining();renderProgress();toast('Sesión guardada · +10 XP');vibrate()};
 async function cameraOn(){const err=$('#cameraError');err.textContent='';if(!navigator.mediaDevices?.getUserMedia){err.textContent='La cámara necesita HTTPS y un navegador compatible.';return}try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('#cameraVideo').srcObject=cameraStream;$('#cameraScreen').classList.add('live');$('#cameraOn').hidden=true;$('#cameraOff').hidden=false}catch(e){err.textContent=e.name==='NotAllowedError'?'No diste permiso. Puedes habilitarlo desde el navegador.':'No se pudo abrir la cámara. Comprueba que esté disponible.'}}
 function cameraOff(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}$('#cameraVideo').srcObject=null;$('#cameraScreen').classList.remove('live');$('#cameraOn').hidden=false;$('#cameraOff').hidden=true}
 $('#cameraOn').onclick=cameraOn;$('#cameraOff').onclick=cameraOff;document.addEventListener('visibilitychange',()=>{if(document.hidden)cameraOff()});
-function renderProgress(){renderIdentity();const rows=state.history.filter(x=>kind==='Todos'||x.name===kind);$('#totalSessions').textContent=rows.length;$('#totalMinutes').textContent=rows.reduce((a,x)=>a+x.minutes,0);$('#totalReps').textContent=rows.reduce((a,x)=>a+x.reps,0);const d=new Date(),first=new Date(d.getFullYear(),d.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();$('#monthLabel').textContent=d.toLocaleDateString('es-CO',{month:'long',year:'numeric'}).toUpperCase();let cal=['L','M','X','J','V','S','D'].map(x=>'<span>'+x+'</span>').join('');for(let i=0;i<offset;i++)cal+='<div></div>';for(let n=1;n<=days;n++){const key=dateKey(new Date(d.getFullYear(),d.getMonth(),n));const done=state.history.some(x=>x.date===key);cal+='<div class="'+(done?'done ':'')+(key===today()?'today':'')+'">'+n+'</div>'}$('#calendarGrid').innerHTML=cal;const count=period===7?7:period===30?10:12;let points=[];for(let i=count-1;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i*(period===7?1:period===30?3:7));const key=dateKey(dt);points.push({key,label:dt.toLocaleDateString('es-CO',{day:'numeric',month:'short'}),value:rows.filter(x=>x.date===key).length})}const max=Math.max(1,...points.map(x=>x.value));$('#activityChart').innerHTML=points.map(x=>'<div class="bar-col"><div class="bar" style="height:'+Math.max(3,x.value/max*100)+'%"></div><small>'+x.label+'</small></div>').join('');$('#historyCount').textContent=rows.length+' REGISTROS';$('#historyList').innerHTML=rows.length?rows.map(x=>'<div class="history-row"><span>'+x.name+'<small>'+x.date+' · '+x.sets+' series</small></span><b>'+x.reps+' reps · '+x.minutes+' min</b></div>').join(''):'<div class="empty">No hay sesiones para este filtro todavía.</div>'}
+function renderProgress(){
+ renderIdentity();
+ const rows=state.history.filter(x=>kind==='Todos'||x.name===kind);
+ const totalMinutes=rows.reduce((a,x)=>a+(Number(x.minutes)||0),0);
+ $('#totalSessions').textContent=rows.length;
+ $('#totalMinutes').textContent=Math.round(totalMinutes*10)/10;
+ $('#totalReps').textContent=rows.reduce((a,x)=>a+(Number(x.reps)||0),0);
+ const d=new Date(),first=new Date(d.getFullYear(),d.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ $('#monthLabel').textContent=d.toLocaleDateString('es-CO',{month:'long',year:'numeric'}).toUpperCase();
+ let cal=['L','M','X','J','V','S','D'].map(x=>'<span>'+x+'</span>').join('');
+ for(let i=0;i<offset;i++)cal+='<div></div>';
+ for(let n=1;n<=days;n++){const key=dateKey(new Date(d.getFullYear(),d.getMonth(),n));const done=state.history.some(x=>x.date===key);cal+='<div class="'+(done?'done ':'')+(key===today()?'today':'')+'">'+n+'</div>'}
+ $('#calendarGrid').innerHTML=cal;
+ const now=new Date();now.setHours(0,0,0,0);
+ const rangeStart=new Date(now);rangeStart.setDate(now.getDate()-period+1);
+ const activeDates=[...new Set(rows.map(x=>x.date))].filter(k=>k>=dateKey(rangeStart)&&k<=today());
+ $('#activeDays').textContent=activeDates.length;
+ let streak=0,cursor=new Date(now);
+ if(!state.history.some(x=>x.date===today()))cursor.setDate(cursor.getDate()-1);
+ while(state.history.some(x=>x.date===dateKey(cursor))&&streak<366){streak++;cursor.setDate(cursor.getDate()-1)}
+ $('#currentStreak').textContent=streak;
+ const perDay={};rows.forEach(x=>perDay[x.date]=(perDay[x.date]||0)+1);
+ const best=Object.entries(perDay).sort((a,b)=>b[1]-a[1])[0];
+ $('#bestDay').textContent=best?new Date(best[0]+'T12:00:00').toLocaleDateString('es-CO',{day:'numeric',month:'short'}):'—';
+ $('#chartCaption').textContent='ÚLTIMOS '+period+' DÍAS';
+ const bucketCount=period===7?7:period===30?10:12,bucketDays=period===7?1:period===30?3:8;
+ const points=[];
+ for(let i=bucketCount-1;i>=0;i--){
+  const end=new Date(now);end.setDate(now.getDate()-i*bucketDays);
+  const start=new Date(end);start.setDate(end.getDate()-(bucketDays-1));
+  if(start<rangeStart)start.setTime(rangeStart.getTime());
+  const startKey=dateKey(start),endKey=dateKey(end);
+  const count=rows.filter(x=>x.date>=startKey&&x.date<=endKey).length;
+  points.push({label:period===7?end.toLocaleDateString('es-CO',{weekday:'short'}):start.toLocaleDateString('es-CO',{day:'numeric',month:'short'}),value:count});
+ }
+ const max=Math.max(1,...points.map(x=>x.value));
+ $('#activityChart').innerHTML=points.map(x=>'<div class="bar-col"><div class="bar" title="'+x.value+' sesiones" style="height:'+Math.max(3,x.value/max*100)+'%"></div><small>'+x.label+'</small></div>').join('');
+ $('#historyCount').textContent=rows.length+' REGISTROS';
+ $('#historyList').innerHTML=rows.length?rows.map(x=>'<div class="history-row"><span>'+x.name+'<small>'+x.date+' · '+x.sets+' series</small></span><b>'+x.reps+' reps · '+(Number(x.minutes)||0)+' min</b></div>').join(''):'<div class="empty">No hay sesiones para este filtro todavía.</div>';
+}
 $$('[data-period]').forEach(b=>b.onclick=()=>{period=Number(b.dataset.period);$$('[data-period]').forEach(x=>x.classList.toggle('active',x===b));renderProgress()});
 $$('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;$$('[data-kind]').forEach(x=>x.classList.toggle('active',x===b));renderProgress()});
 function updateDuel(){ $('#duelCount').textContent=duel.count;$('#duelTimer').textContent=fmtTime(duel.seconds);$('#duelRep').disabled=!duel.running;$('#duelFinish').disabled=!duel.running;$('#duelStart').disabled=duel.running;$('#duelStart').textContent=duel.running?'RONDA EN CURSO':'INICIAR RONDA DE PRÁCTICA'}
@@ -178,6 +221,23 @@ function renderIdentityAndSettings(){renderIdentity();$('#soundToggle').textCont
 $('#saveName').onclick=()=>{const n=$('#nameInput').value.trim();if(!n){toast('Escribe un nombre para tu perfil.');return}state.name=n.slice(0,20);save();renderArena();renderIdentityAndSettings();toast('Nombre actualizado')};
 function toggle(key,button){state[key]=!state[key];save();renderIdentityAndSettings();vibrate()}
 $('#soundToggle').onclick=()=>toggle('sound');$('#vibeToggle').onclick=()=>toggle('vibe');
+$('#exportData').onclick=()=>{
+ const payload={app:'POWER ZONE',version:2,exportedAt:new Date().toISOString(),data:state};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='power-zone-respaldo-'+today()+'.json';a.click();URL.revokeObjectURL(url);toast('Copia de seguridad preparada');
+};
+$('#importData').onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());const incoming=parsed?.data;
+  if(parsed?.app!=='POWER ZONE'||!incoming||!Array.isArray(incoming.history)||incoming.history.length>10000)throw new Error('Formato inválido');
+  const valid=incoming.history.every(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&typeof x.name==='string'&&Number.isFinite(Number(x.reps))&&Number.isFinite(Number(x.minutes)));
+  if(!valid)throw new Error('Datos no válidos');
+  if(!confirm('La copia reemplazará el perfil y el historial actuales de este navegador. ¿Continuar?'))return;
+  state={...defaultState,name:String(incoming.name||'Atleta').slice(0,20),xp:Math.max(0,Number(incoming.xp)||0),sound:!!incoming.sound,vibe:!!incoming.vibe,history:incoming.history.map(x=>({id:Number(x.id)||Date.now(),date:x.date,name:x.name.slice(0,40),reps:Math.max(0,Math.floor(Number(x.reps)||0)),sets:Math.max(0,Math.floor(Number(x.sets)||0)),minutes:Math.max(0,Number(x.minutes)||0),seconds:Math.max(0,Math.floor(Number(x.seconds)||0))}))};
+  save();renderArena();renderTraining();renderProgress();renderIdentityAndSettings();toast('Copia restaurada correctamente');
+ }catch(err){toast('No se pudo importar: archivo no válido.')}finally{e.target.value=''}
+};
 $('#clearData').onclick=()=>{if(!confirm('¿Borrar todo tu historial y experiencia guardados en este dispositivo?'))return;state={...defaultState,name:state.name};save();resetSession();renderArena();renderTraining();renderProgress();renderIdentityAndSettings();toast('Tus datos locales fueron reiniciados')};
 window.addEventListener('beforeunload',()=>{if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());if(session.tick)clearInterval(session.tick);if(duel.tick)clearInterval(duel.tick)});
 renderArena();renderTraining();renderProgress();renderIdentityAndSettings();updateDuel();
