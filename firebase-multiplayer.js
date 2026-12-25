@@ -62,8 +62,8 @@ if (panel) {
   async function acceptInvite(id, invite) {
     if (!invite || invite.receiverUid !== me.uid || invite.status !== "pending") return;
     try {
-      const matchRef = push(ref(db, "matches"));
-      const matchId = matchRef.key;
+      const matchId = id;
+      const matchRef = ref(db, "matches/" + matchId);
       await update(ref(db, "invites/" + id), { status: "accepted", matchId });
       await set(matchRef, {
         inviteId: id,
