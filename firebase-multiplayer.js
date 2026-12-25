@@ -147,6 +147,7 @@ if (panel) {
     if (!matchId || currentMatch === matchId) return;
     stopMatchListener();
     currentMatch = matchId;
+    currentMatchData = null;
     matchBox.hidden = false;
     matchListener = onValue(ref(db, "matches/" + matchId), snapshot => {
       if (!snapshot.exists()) {
@@ -156,6 +157,8 @@ if (panel) {
           if (!currentMatchData) {
             say("La partida no apareció. Vuelve a enviar o aceptar la invitación.", "warning");
             matchBox.hidden = true;
+            stopMatchListener();
+            currentMatch = null;
           }
         }, 8000);
         return;
