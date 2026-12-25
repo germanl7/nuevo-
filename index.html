@@ -55,6 +55,45 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 @media(max-width:900px){.shell{padding-left:22px;padding-right:22px}.topbar{margin:0 -22px;padding:0 22px}.hero{grid-template-columns:1fr;gap:28px}.hero-art{min-height:350px}.nav.open{background:#111719;border-radius:4px}.grid,.exercise-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.shell{padding-left:15px;padding-right:15px}.topbar{margin:0 -15px;padding:0 15px;height:66px}.brand{font-size:16px}.brand-mark{width:34px;height:34px}.top-actions .primary{font-size:9px;padding:10px}.hero{padding:40px 0 28px;min-height:0}.hero h1{font-size:clamp(49px,15vw,72px);letter-spacing:-3.5px}.hero p{font-size:13px}.hero-art{min-height:290px}.hero-photo-caption{left:23px;bottom:24px}.hero-photo-caption strong{font-size:37px}.stats{grid-template-columns:1fr}.stat{padding:15px 18px;border-right:0;border-bottom:1px solid #ffffff16}.stat:last-child{border-bottom:0}.section{padding:31px 0}.section-head h2{font-size:27px}.grid,.exercise-grid,.builder{grid-template-columns:1fr}.card{min-height:220px}.card p{max-width:100%}.panel{padding:17px}.timer-ring{width:185px;height:185px}}
 
+
+/* POWER ZONE visual upgrade v3 */
+:root{--bg:#07090b;--panel:#111619;--line:#30383a;--muted:#aab2ad;--text:#f6f7f2;--gold:#d9ff38;--radius:12px}
+body{background:#07090b}.shell{max-width:1500px}
+.hero{min-height:590px;grid-template-columns:.86fr 1.14fr;gap:5vw;padding:74px 0 58px}
+.hero h1{font-size:clamp(60px,7.5vw,108px);line-height:.84;letter-spacing:-6px}
+.hero p{font-size:15px;max-width:470px}
+.hero-art{min-height:490px;background-image:linear-gradient(90deg,#080a0b 0%,#080a0b08 60%),linear-gradient(0deg,#080a0be8 0%,transparent 65%),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1800&q=90');background-position:center;background-size:cover;border-radius:2px;box-shadow:0 28px 90px #000b}
+.hero-art:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 45%,#d9ff3814);mix-blend-mode:screen}
+.hero-photo-caption{left:38px;bottom:38px}.hero-photo-caption strong{font-size:clamp(38px,4.4vw,64px)}
+.art-chip{font-size:9px;letter-spacing:2px;padding:11px 14px}
+.stats{box-shadow:0 15px 45px #0005}.stat{padding:25px 28px}.stat-icon{width:48px;height:48px;font-size:22px;background:#d9ff3818}.stat strong{font-size:31px}
+.section{padding:54px 0}.section-head h2{font-size:36px}.section-head p{font-size:13px}
+.grid{gap:18px}.card{min-height:310px;padding:25px;border-radius:3px;isolation:isolate}.card:before{opacity:.55;background-position:center;background-size:cover}
+.card:nth-child(1):before{background-image:linear-gradient(0deg,#080b0df5 0%,#080b0d70 58%,#080b0d05),url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1100&q=85')}
+.card:nth-child(2):before{background-image:linear-gradient(0deg,#080b0df5 0%,#080b0d70 58%,#080b0d05),url('https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1100&q=85')}
+.card:nth-child(3):before{background-image:linear-gradient(0deg,#080b0df5 0%,#080b0d70 58%,#080b0d05),url('https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1100&q=85')}
+.card h3{font-size:25px}.card p{font-size:13px;line-height:1.7;max-width:370px}.card-icon{width:50px;height:50px;font-size:25px}.card .secondary{margin-top:13px;padding:13px 18px}
+.pill{font-size:9px;letter-spacing:1.4px;padding:8px 11px}
+.exercise-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.exercise{padding:0;overflow:hidden;border-radius:3px;background:#101517;transition:transform .25s,border-color .25s}
+.exercise:hover{transform:translateY(-5px);border-color:#d9ff3877}
+.exercise-photo{height:190px;position:relative;overflow:hidden;background:#1b2422}
+.exercise-photo img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.78);transition:transform .45s,filter .3s}
+.exercise:hover .exercise-photo img{transform:scale(1.06);filter:saturate(1)}
+.exercise-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0c1113b8,transparent 70%)}
+.exercise-photo span{position:absolute;z-index:1;bottom:13px;left:15px;font-size:9px;letter-spacing:1.7px;text-transform:uppercase;color:#f2f5eb}
+.exercise-content{padding:17px 18px 18px}.exercise .emoji{display:none}
+.exercise h4{font-size:17px;margin:0 0 7px}.exercise p{font-size:12px;min-height:58px;line-height:1.65;color:#aeb8b2}
+.exercise-foot{border-top:1px solid #ffffff13;padding-top:12px}.exercise-foot span{font-size:10px}.exercise-foot button{font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.routine-card-photo{height:165px;position:absolute;inset:0 0 auto;background-size:cover;background-position:center;opacity:.72}
+.routine-card-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#101619 0%,#10161922 100%)}
+.card:has(.routine-card-photo){padding-top:180px;min-height:340px}.card:has(.routine-card-photo):before{display:none}
+.card:has(.routine-card-photo) .card-top{position:absolute;top:15px;left:16px;right:16px;width:auto}
+.filters{margin:24px 0}.filters input,.filters select,.field{padding:13px 15px;border-radius:4px}
+.tab{padding:11px 18px}.panel{padding:25px}.notice{font-size:12px;padding:16px 18px}.footer{padding:30px 0}
+@media(max-width:1000px){.hero{grid-template-columns:1fr;gap:30px;min-height:0}.hero-art{min-height:420px}.exercise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.hero{padding:44px 0 30px}.hero h1{font-size:clamp(52px,16vw,78px);letter-spacing:-4px}.hero-art{min-height:330px}.hero-photo-caption{left:23px;bottom:25px}.hero-photo-caption strong{font-size:38px}.stat{padding:17px 18px}.section{padding:35px 0}.section-head h2{font-size:29px}.grid,.exercise-grid,.builder{grid-template-columns:1fr}.card{min-height:275px}.card:has(.routine-card-photo){min-height:320px}.exercise-photo{height:205px}.exercise p{min-height:0}.panel{padding:18px}}
+
 </style>
 </head>
 <body>
@@ -135,7 +174,7 @@ const routines=[
 {id:'reset',name:'Pausa y movilidad',place:'Movilidad',tag:'Suave',time:'5–10 min',icon:'✧',desc:'Una pausa breve para moverte con comodidad y recuperar el ritmo.',ids:['breath','mobshoulder','ankle']},
 {id:'full',name:'Cuerpo completo: básico',place:'Casa',tag:'General',time:'12–18 min',icon:'✦',desc:'Una combinación general que puedes adaptar o acortar según cómo te sientas.',ids:['walk','chair','wallpush','bird','breath']}
 ];
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const exercisePhotos={"walk":"photo-1544367567-0f2fcb009e0b","chair":"photo-1571019613454-1cb2f99b2d8b","wallpush":"photo-1566241142559-40e1e5f6e4f4","bird":"photo-1518611012118-696072aa579a","mobshoulder":"photo-1517836357463-d25dfeac3438","ankle":"photo-1518611012118-696072aa579a","row":"photo-1583454110551-21f2fa2afe61","chest":"photo-1534438327276-14e5300c3a48","legext":"photo-1534258936925-c58bed479fcb","bike":"photo-1541625602330-2277f4c46182","calf":"photo-1517836357463-d25dfeac3438","breath":"photo-1506126613408-eca07ce68773"};\nfunction exercisePhoto(id){return "https://images.unsplash.com/"+(exercisePhotos[id]||"photo-1517836357463-d25dfeac3438")+"?auto=format&fit=crop&w=900&q=82"}\nfunction routinePhoto(r){return exercisePhoto((r.ids||[])[0]||"walk")}\nconst $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 let saved=read('pz_routines',[]),history=read('pz_history',[]),selected=[],routineFilter='Todas',timerRemaining=0,timerTotal=0,timerInterval=null;
 function persist(){localStorage.setItem('pz_routines',JSON.stringify(saved));localStorage.setItem('pz_history',JSON.stringify(history))}
@@ -146,14 +185,14 @@ $('#menu').addEventListener('click',()=>$('#nav').classList.toggle('open'));
 function openModal(title,body){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modal').classList.add('show')}
 function closeModal(){$('#modal').classList.remove('show')}
 $('#closeModal').onclick=closeModal;$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-function routineCard(r){return '<article class="card"><div class="card-top"><div class="card-icon">'+r.icon+'</div><span class="pill">'+r.tag+'</span></div><h3>'+escapeHTML(r.name)+'</h3><p>'+escapeHTML(r.desc)+'</p><div class="meta"><span>◷ '+r.time+'</span><span>• '+r.place+'</span></div><button class="secondary" data-routine="'+r.id+'">Ver rutina</button></article>'}
+function routineCard(r){return '<article class="card"><div class="routine-card-photo" style="background-image:url(\''+routinePhoto(r)+'\')"></div><div class="card-top"><div class="card-icon">'+r.icon+'</div><span class="pill">'+r.tag+'</span></div><h3>'+escapeHTML(r.name)+'</h3><p>'+escapeHTML(r.desc)+'</p><div class="meta"><span>◷ '+r.time+'</span><span>• '+r.place+'</span></div><button class="secondary" data-routine="'+r.id+'">Ver rutina</button></article>'}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderRoutines(){const list=routines.filter(r=>routineFilter==='Todas'||r.place===routineFilter||r.place==='Ambos');$('#routineGrid').innerHTML=list.map(routineCard).join('');$('#homeRoutines').innerHTML=routines.slice(0,3).map(routineCard).join('')}
 function showRoutine(id){let r=routines.find(x=>x.id===id)||saved.find(x=>x.id===id);if(!r)return;let names=(r.ids||[]).map(id=>exercises.find(e=>e.id===id)).filter(Boolean);openModal(r.name,'<p>'+escapeHTML(r.desc||r.note||'Tu rutina personal.')+'</p><p><b>Lugar:</b> '+escapeHTML(r.place)+' · <b>Duración orientativa:</b> '+escapeHTML(r.time||'A tu ritmo')+'</p><h4>Movimientos incluidos</h4><ol>'+names.map(e=>'<li><b>'+escapeHTML(e.name)+'</b> — '+escapeHTML(e.desc)+'</li>').join('')+'</ol><p>Adapta la sesión a tu comodidad. No es necesario completar todos los movimientos.</p><button class="primary" id="useRoutine">Usar esta rutina</button>');$('#useRoutine').onclick=()=>{selected=[...r.ids];renderSelected();closeModal();go('crear')}}
 $('#routineGrid').addEventListener('click',e=>{let b=e.target.closest('[data-routine]');if(b)showRoutine(b.dataset.routine)});
 $('#homeRoutines').addEventListener('click',e=>{let b=e.target.closest('[data-routine]');if(b)showRoutine(b.dataset.routine)});
 $('#routineTabs').addEventListener('click',e=>{let b=e.target.closest('[data-rfilter]');if(!b)return;routineFilter=b.dataset.rfilter;$$('[data-rfilter]').forEach(x=>x.classList.toggle('active',x===b));renderRoutines()});
-function renderExercises(){let q=$('#searchExercise').value.toLowerCase(),p=$('#placeFilter').value,c=$('#categoryFilter').value;let list=exercises.filter(x=>(x.name+' '+x.desc+' '+x.cat).toLowerCase().includes(q)&&(p==='Todos'||x.place===p||x.place==='Ambos'||p==='Ambos'&&x.place==='Casa')&&(c==='Todas'||x.cat===c));$('#exerciseGrid').innerHTML=list.map(e=>'<article class="exercise"><div class="emoji">'+e.emoji+'</div><h4>'+escapeHTML(e.name)+'</h4><p>'+escapeHTML(e.desc)+'</p><div class="exercise-foot"><span>'+e.cat+' · '+e.place+'</span><button data-detail="'+e.id+'">Ver detalles ↗</button></div></article>').join('')||'<div class="empty">No encontramos ejercicios con esos filtros.</div>'}
+function renderExercises(){let q=$('#searchExercise').value.toLowerCase(),p=$('#placeFilter').value,c=$('#categoryFilter').value;let list=exercises.filter(x=>(x.name+' '+x.desc+' '+x.cat).toLowerCase().includes(q)&&(p==='Todos'||x.place===p||x.place==='Ambos'||p==='Ambos'&&x.place==='Casa')&&(c==='Todas'||x.cat===c));$('#exerciseGrid').innerHTML=list.map(e=>'<article class="exercise"><div class="exercise-photo"><img src="'+exercisePhoto(e.id)+'" alt="'+escapeHTML(e.name)+'" loading="lazy"><span>'+e.cat+'</span></div><div class="exercise-content"><h4>'+escapeHTML(e.name)+'</h4><p>'+escapeHTML(e.desc)+'</p><div class="exercise-foot"><span>'+e.place+'</span><button data-detail="'+e.id+'">Ver detalles ↗</button></div></div></article>').join('')||'<div class="empty">No encontramos ejercicios con esos filtros.</div>'}
 ['searchExercise','placeFilter','categoryFilter'].forEach(id=>$('#'+id).addEventListener('input',renderExercises));
 $('#exerciseGrid').addEventListener('click',e=>{let b=e.target.closest('[data-detail]');if(b)showExercise(b.dataset.detail);let a=e.target.closest('[data-add]');if(a)addExercise(a.dataset.add)});
 function showExercise(id){let e=exercises.find(x=>x.id===id);if(!e)return;openModal(e.emoji+' '+e.name,'<p>'+escapeHTML(e.desc)+'</p><h4>Cómo familiarizarte con el movimiento</h4><ol>'+e.steps.map(s=>'<li>'+escapeHTML(s)+'</li>').join('')+'</ol><p><b>Consejo:</b> '+escapeHTML(e.tip)+'</p><p><b>Categoría:</b> '+e.cat+' · <b>Lugar:</b> '+e.place+'</p><button class="primary" id="addFromModal">Añadir a mi rutina</button>');$('#addFromModal').onclick=()=>{addExercise(id);closeModal();go('crear')}}
