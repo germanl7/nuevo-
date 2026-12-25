@@ -140,7 +140,7 @@ const dateKey=d=>{const x=new Date(d);return [x.getFullYear(),String(x.getMonth(
 const today=()=>dateKey(new Date());
 const defaultState={name:'Atleta',xp:0,history:[],sound:false,vibe:false};
 function readState(){try{const x=JSON.parse(localStorage.getItem('power_zone_public_v2'));if(!x||typeof x!=='object')return {...defaultState};const merged={...defaultState,...x,history:Array.isArray(x.history)?x.history:[]};if(!merged.name||merged.name==='Invitado')merged.name='Atleta';return merged}catch{return {...defaultState}}}
-let state=readState(),exercise='push',cameraStream=null,session={running:false,startedAt:0,elapsed:0,reps:0,sets:0,tick:null},period=7,kind='Todos',duel={running:false,paused:false,finished:false,seconds:DUEL_DURATION,count:0,tick:null,saved:false};
+let state=readState(),exercise='push',cameraStream=null,session={running:false,startedAt:0,elapsed:0,reps:0,sets:0,tick:null},period=7,kind='Todos',duel={running:false,paused:false,finished:false,seconds:60,count:0,tick:null,saved:false};
 const exercises={
  push:{name:'FLEXIONES',meta:'Tren superior · Empuje',desc:'Escoge una variante que puedas realizar cómodamente. Puedes usar una pared o una superficie elevada como apoyo.',img:'https://images.unsplash.com/photo-1598971639058-fab3c3109a00?auto=format&fit=crop&w=500&q=82'},
  squat:{name:'SENTADILLAS',meta:'Tren inferior · Piernas',desc:'Haz el movimiento dentro de un rango cómodo y usa una silla firme como referencia si lo necesitas.',img:'https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=500&q=82'},
