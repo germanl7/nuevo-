@@ -53,8 +53,8 @@
     "matches": {
       "$matchId": {
         ".read": "auth != null && (data.child('playerA').val() === auth.uid || data.child('playerB').val() === auth.uid)",
-        ".write": "auth != null && !data.exists() && newData.child('playerB').val() === auth.uid",
-        ".validate": "newData.hasChildren(['playerA','playerB','nameA','nameB','status','startedAt'])",
+        ".write": "auth != null && !data.exists() && newData.child('playerB').val() === auth.uid && root.child('invites').child(newData.child('inviteId').val()).child('receiverUid').val() === auth.uid && root.child('invites').child(newData.child('inviteId').val()).child('senderUid').val() === newData.child('playerA').val() && root.child('invites').child(newData.child('inviteId').val()).child('status').val() === 'accepted' && root.child('invites').child(newData.child('inviteId').val()).child('matchId').val() === $matchId",
+        ".validate": "newData.hasChildren(['inviteId','playerA','playerB','nameA','nameB','status','startedAt'])",
         "playerA": {
           ".validate": "newData.isString()"
         },
@@ -82,6 +82,9 @@
         },
         "$other": {
           ".validate": false
+        },
+        "inviteId": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
         }
       }
     }
