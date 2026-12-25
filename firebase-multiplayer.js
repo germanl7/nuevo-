@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getDatabase, ref, set, update, push, onValue, onDisconnect, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import { getDatabase, ref, set, update, push, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = (s) => document.querySelector(s);
@@ -169,13 +169,16 @@ if (panel) {
     }, error => say("Se perdió la conexión con la partida.", "error"));
   }
   async function addRep() {
-    if (!currentMatch || currentMatchData?.status !== "active") return;
+    if (!currentMatch || currentMatchData?.status !== "active" || !me) return;
     try {
       const scoreRef = ref(db, "matches/" + currentMatch + "/scores/" + me.uid);
-      const next = Number(currentMatchData.scores?.[me.uid] || 0) + 1;
-      await set(scoreRef, next);
+      await runTransaction(scoreRef, current => {
+        if (currentMatchData?.status !== "active") return;
+        const score = Number(current || 0);
+        return score < 9999 ? score + 1 : score;
+      });
     } catch (error) {
-      say("No se pudo sincronizar la repetición.", "error");
+      say("No se pudo sincronizar la repetición. Comprueba la conexión.", "error");
     }
   }
   async function finishMatch() {
