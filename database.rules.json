@@ -35,7 +35,7 @@
         "playerB": { ".validate": "newData.isString() && newData.val() === auth.uid" },
         "nameA": { ".validate": "newData.isString() && newData.val().length <= 20" },
         "nameB": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "status": { ".validate": "newData.val() === 'active' || newData.val() === 'finished'" },
+        "status": { ".write": "auth != null && (root.child('matches').child($matchId).child('playerA').val() === auth.uid || root.child('matches').child($matchId).child('playerB').val() === auth.uid)", ".validate": "newData.val() === 'active' || newData.val() === 'finished'" },
         "startedAt": { ".validate": "newData.isNumber()" },
         "scores": {
           "$uid": {
