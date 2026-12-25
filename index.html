@@ -22,6 +22,13 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 @media(max-width:760px){.app{padding:0 14px 105px}.topbar{height:66px;margin:0 -14px;padding:0 14px}.brand-name{font-size:23px}.top-status{font-size:9px;padding:7px 9px}.hero-grid{grid-template-columns:1fr}.arena-feature{min-height:310px;padding:21px}.hero-crest{right:5px;top:70px;transform:scale(.8);transform-origin:right center}.hero-copy{max-width:65%}.hero-title{font-size:46px}.rank-panel{min-height:250px}.rank-badge{width:90px;height:100px}.home-lower{grid-template-columns:1fr}.quick-tile{height:135px}.session-layout{grid-template-columns:1fr}.session-side{grid-template-columns:1fr}.progress-cards{grid-template-columns:repeat(3,1fr)}.settings-grid{grid-template-columns:1fr}.page-head{margin-top:21px}}
 @media(max-width:430px){.calendar{padding:12px}.calendar-summary{gap:5px}.calendar-summary>div{padding:8px 5px}.calendar-summary b{font-size:20px}.calendar-grid,.calendar-weekdays{gap:3px}.calendar-grid .calendar-day{min-height:32px;border-radius:7px}.calendar-nav{gap:4px}.calendar-nav-btn{min-width:31px;height:32px}.hero-copy{max-width:74%}.hero-title{font-size:40px}.hero-crest{right:-25px;transform:scale(.68);top:83px}.arena-feature{min-height:295px}.hero-actions .btn{padding:12px 13px}.exercise-card{min-height:155px}.progress-card{padding:12px 9px}.progress-card .metric-number{font-size:29px}.calendar-grid{gap:3px}.calendar-grid div{border-radius:7px;font-size:10px}.bottom-nav button{font-size:8px}.bottom-nav button .nav-icon{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.online-arena{padding:20px;margin:0 0 18px;border-color:#398fff66;background:linear-gradient(145deg,#142c4d,#0c1b34)}
+.online-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.online-head h2{font:900 27px 'Barlow Condensed';margin:5px 0}.online-pulse{font-size:9px;letter-spacing:1px;color:#63e3a3;font-weight:900;white-space:nowrap}
+.online-status{margin:14px 0;padding:11px 13px;border:1px solid #6289bb55;background:#08172c;border-radius:11px;color:#d8e8ff;font-size:11px;line-height:1.5}.online-status[data-kind="success"]{border-color:#63e3a366;color:#9ff0c6}.online-status[data-kind="warning"]{border-color:#ffd66e66;color:#ffe4a0}.online-status[data-kind="error"]{border-color:#ff718466;color:#ffb6c0}
+.online-help{font-size:11px;line-height:1.6;color:#b5c9e6;padding:12px;border:1px dashed #6d91bd66;border-radius:10px;margin-top:12px}.online-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}.online-section-title{font-size:10px;font-weight:900;letter-spacing:1.2px;color:#9fc5f7;margin-bottom:9px}.online-list{display:grid;gap:8px}.online-player{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #6489b54a;border-radius:11px;background:#ffffff08}.online-player b,.online-player small{display:block}.online-player b{font-size:12px}.online-player small{font-size:8px;color:#8eb7ed;margin-top:3px;letter-spacing:.8px}.online-player .btn{padding:9px 12px;font-size:9px}.online-empty{padding:12px;border-radius:10px;background:#07162a;color:#9db2d3;font-size:10px;line-height:1.5}.online-match{margin-top:18px;padding:15px;border:1px solid #ffd66e66;border-radius:14px;background:#07162a}.match-scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:12px;margin:14px 0}.match-scoreboard small{display:block;font-size:9px;color:#b9cdea;letter-spacing:.8px}.match-scoreboard strong{display:block;font:900 38px 'Barlow Condensed';color:#ffe08a}.match-scoreboard>span{font:900 20px 'Barlow Condensed';color:#8bbcff}.match-timer{text-align:center;font:900 26px 'Barlow Condensed';color:#fff}.match-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:12px 0}.online-challenge{flex-shrink:0}
+@media(max-width:650px){.online-arena{padding:15px}.online-columns{grid-template-columns:1fr}.online-head{flex-direction:column}.match-scoreboard strong{font-size:32px}}
+
 </style>
 </head>
 <body>
@@ -87,7 +94,21 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 </section>
 
 <section class="view" id="duelo">
- <div class="page-head"><div><div class="eyebrow">DESAFÍO DE PRÁCTICA</div><h1 class="page-title">ARENA 1 VS 1</h1><div class="muted">Un reto de práctica local para registrar movimientos a tu ritmo.</div></div><span class="tag">SIMULACIÓN</span></div>
+ <div class="page-head"><div><div class="eyebrow">DESAFÍO ONLINE</div><h1 class="page-title">ARENA 1 VS 1</h1><div class="muted">Encuentra jugadores conectados y envía un reto directo.</div></div><span class="tag">ONLINE + PRÁCTICA</span></div>
+ <div class="online-arena panel" id="onlineArena">
+  <div class="online-head"><div><div class="eyebrow">ARENA MULTIJUGADOR</div><h2>JUGADORES EN LÍNEA</h2><p class="muted">Conexión independiente de IP Chat. Entra con un alias y reta a otro jugador.</p></div><span class="online-pulse">● ONLINE</span></div>
+  <div class="online-status" id="onlineStatus" role="status">Preparando conexión…</div>
+  <button class="btn btn-blue" id="onlineConnect" type="button">CONECTAR A POWER ZONE</button>
+  <div class="online-help" id="onlineHelp">Para activar las partidas falta completar la configuración Firebase de este proyecto y publicar las reglas de seguridad. Consulta <b>FIREBASE_SETUP.md</b>.</div>
+  <div class="online-columns"><div><div class="online-section-title">CONTRINCANTES DISPONIBLES</div><div id="onlinePlayers" class="online-list"><div class="online-empty">La lista aparecerá al conectar.</div></div></div><div><div class="online-section-title">INVITACIONES RECIBIDAS</div><div id="onlineInvites" class="online-list"><div class="online-empty">Las invitaciones aparecerán aquí.</div></div></div></div>
+  <div class="online-match" id="onlineMatch" hidden>
+   <div class="online-section-title">PARTIDA EN CURSO</div>
+   <div class="match-scoreboard"><div><small id="matchOwnName">TÚ</small><strong id="matchOwnScore">0</strong></div><span>VS</span><div><small id="matchRivalName">CONTRINCANTE</small><strong id="matchRivalScore">0</strong></div></div>
+   <div class="match-timer" id="matchTimer">01:00</div>
+   <div class="match-actions"><button class="btn btn-gold" id="matchRep" type="button">＋ REGISTRAR REP</button><button class="btn btn-danger" id="matchFinish" type="button">FINALIZAR PARTIDA</button></div>
+   <div class="online-status" id="matchResult">Partida sincronizada.</div>
+  </div>
+ </div>
  <div class="duel-banner"><div class="eyebrow">ENTRENA CON UN OBJETIVO</div><h2>EL RETO LO MARCAS TÚ</h2><p>Registra repeticiones manualmente durante una ronda opcional. No hay rivales reales conectados ni clasificación pública en esta versión.</p><button class="btn btn-gold" id="duelStart">INICIAR RONDA DE PRÁCTICA</button></div>
  <div class="duel-board panel"><div class="duel-person"><div class="duel-avatar" id="duelAvatar">I</div><strong id="duelName">INVITADO</strong><small>PARTICIPANTE LOCAL</small></div><div class="versus">VS</div><div class="duel-person rival"><div class="duel-avatar">AI</div><strong>MARCADOR DE PRUEBA</strong><small>NO ES UN JUGADOR REAL</small></div></div>
  <div class="duel-score"><span>REPETICIONES REGISTRADAS</span><span id="duelTimer">01:00</span></div><div class="duel-track" aria-label="Tiempo restante"><div class="duel-track-fill" id="duelTrackFill"></div></div>
@@ -335,5 +356,6 @@ $('#clearData').onclick=()=>{if(!confirm('¿Borrar todo tu historial y experienc
 window.addEventListener('beforeunload',()=>{if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());if(session.tick)clearInterval(session.tick);if(duel.tick)clearInterval(duel.tick)});
 renderArena();renderTraining();renderProgress();renderIdentityAndSettings();updateDuel();
 </script>
+<script type="module" src="./firebase-multiplayer.js"></script>
 </body>
 </html>
