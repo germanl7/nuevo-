@@ -91,7 +91,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
  <div class="duel-banner"><div class="eyebrow">ENTRENA CON UN OBJETIVO</div><h2>EL RETO LO MARCAS TÚ</h2><p>Registra repeticiones manualmente durante una ronda opcional. No hay rivales reales conectados ni clasificación pública en esta versión.</p><button class="btn btn-gold" id="duelStart">INICIAR RONDA DE PRÁCTICA</button></div>
  <div class="duel-board panel"><div class="duel-person"><div class="duel-avatar" id="duelAvatar">I</div><strong id="duelName">INVITADO</strong><small>PARTICIPANTE LOCAL</small></div><div class="versus">VS</div><div class="duel-person rival"><div class="duel-avatar">AI</div><strong>MARCADOR DE PRUEBA</strong><small>NO ES UN JUGADOR REAL</small></div></div>
  <div class="duel-score"><span>REPETICIONES REGISTRADAS</span><span id="duelTimer">01:00</span></div><div class="duel-track"></div>
- <div class="duel-play panel"><div class="eyebrow">TU CONTADOR</div><div class="duel-number" id="duelCount">0</div><p class="muted">Usa el botón para registrar una repetición que hayas completado. Puedes pausar o terminar en cualquier momento.</p><div class="duel-actions"><button class="btn btn-gold" id="duelRep" disabled>＋ REGISTRAR REP</button><button class="btn btn-soft" id="duelFinish" disabled>TERMINAR</button></div><div class="disclaimer" id="duelMessage">Inicia una ronda cuando quieras. Este modo no te compara con otras personas ni mide tu rendimiento automáticamente.</div></div>
+ <div class="duel-play panel"><div class="eyebrow">TU CONTADOR</div><div class="duel-number" id="duelCount">0</div><p class="muted">Usa el botón para registrar una repetición que hayas completado. Puedes pausar o terminar en cualquier momento.</p><div class="duel-actions"><button class="btn btn-gold" id="duelRep" disabled>＋ REGISTRAR REP</button><button class="btn btn-soft" id="duelFinish" disabled>TERMINAR</button><button class="btn btn-blue" id="duelSave" hidden>GUARDAR RESULTADO</button></div><div class="disclaimer" id="duelMessage">Inicia una ronda cuando quieras. Este modo no te compara con otras personas ni mide tu rendimiento automáticamente.</div></div>
 </section>
 
 <section class="view" id="progreso">
@@ -144,8 +144,23 @@ const exercises={
 };
 function save(){try{localStorage.setItem('power_zone_public_v2',JSON.stringify(state))}catch{toast('No se pudo guardar. Revisa el espacio del navegador.')}}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300)}
+let audioContext=null;
+function sound(type='tap'){
+ if(!state.sound)return;
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+  audioContext=audioContext||new AudioCtx();if(audioContext.state==='suspended')audioContext.resume();
+  const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;
+  const tones={tap:[520,.045],success:[760,.12],error:[190,.1],level:[880,.18]};
+  const [freq,duration]=tones[type]||tones.tap;
+  osc.type='sine';osc.frequency.setValueAtTime(freq,now);osc.frequency.exponentialRampToValueAtTime(Math.max(90,freq*.72),now+duration);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration+.01);
+ }catch(e){}
+}
 function vibrate(){if(state.vibe&&navigator.vibrate)navigator.vibrate(22)}
-function go(id){$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));$$('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='progreso')renderProgress();if(id==='entrenar')renderTraining();window.scrollTo({top:0,behavior:'smooth'})}
+function feedback(type='tap'){sound(type);vibrate()}
+function go(id){if(id!=='entrenar'&&cameraStream)cameraOff();$('.view').forEach(v=>v.classList.toggle('active',v.id===id));$$('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='progreso')renderProgress();if(id==='entrenar')renderTraining();window.scrollTo({top:0,behavior:'smooth'})}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 function selectExercise(id){if(!exercises[id])return;exercise=id;renderTraining();go('entrenar')}
@@ -159,14 +174,14 @@ function elapsed(){return session.elapsed+(session.running?Math.floor((Date.now(
 function updateSessionUI(){$('#sessionClock').textContent=fmtTime(elapsed());$('#repCount').textContent=session.reps;$('#setCount').textContent=session.sets;$('#sessionState').textContent=session.running?'SESIÓN EN CURSO':session.elapsed?'SESIÓN PAUSADA':'LISTA PARA EMPEZAR';$('#sessionStart').textContent=session.running?'EN CURSO':'▶ INICIAR';$('#sessionStart').disabled=session.running;$('#sessionPause').disabled=!session.running;$('#sessionPause').textContent=session.running?'PAUSAR':'REANUDAR'}
 function startSession(){if(session.running)return;session.startedAt=Date.now();session.running=true;session.tick=setInterval(updateSessionUI,500);updateSessionUI();vibrate()}
 function pauseSession(){if(!session.running){if(session.elapsed>0)startSession();return}session.elapsed=elapsed();session.running=false;clearInterval(session.tick);session.tick=null;updateSessionUI()}
-$('#sessionStart').onclick=startSession;$('#sessionPause').onclick=pauseSession;
-$('#repPlus').onclick=()=>{session.reps=Math.min(9999,session.reps+1);updateSessionUI();vibrate()};
+$('#sessionStart').onclick=()=>{startSession();sound('success')};$('#sessionPause').onclick=()=>{pauseSession();sound('tap')};
+$('#repPlus').onclick=()=>{session.reps=Math.min(9999,session.reps+1);updateSessionUI();feedback('tap')};
 $('#repMinus').onclick=()=>{session.reps=Math.max(0,session.reps-1);updateSessionUI()};
-$('#setPlus').onclick=()=>{session.sets=Math.min(999,session.sets+1);updateSessionUI();vibrate()};
+$('#setPlus').onclick=()=>{session.sets=Math.min(999,session.sets+1);updateSessionUI();feedback('tap')};
 $('#setMinus').onclick=()=>{session.sets=Math.max(0,session.sets-1);updateSessionUI()};
 function resetSession(){session={running:false,startedAt:0,elapsed:0,reps:0,sets:0,tick:null};updateSessionUI()}
 function renderTraining(){const e=exercises[exercise];$('#selectedName').textContent=e.name;$('#selectedMeta').textContent=e.meta;$('#selectedDesc').textContent=e.desc;$('#selectedImage').src=e.img;$$('.exercise-card').forEach(b=>b.classList.toggle('selected',b.dataset.exercise===exercise));const rows=dayRows(today());$('#todayReps').textContent=rows.reduce((a,x)=>a+x.reps,0);$('#todaySessions').textContent=rows.length;const recent=state.history.slice(0,3);$('#trainingHistory').innerHTML=recent.length?recent.map(x=>'<div class="history-row"><span>'+x.name+'<small>'+x.date+'</small></span><b>'+x.reps+' reps</b></div>').join(''):'Aún no hay registros.';updateSessionUI()}
-$('#sessionSave').onclick=()=>{if(session.running)pauseSession();const secs=elapsed();if(secs<1&&session.reps===0&&session.sets===0){toast('Registra algo de tu sesión antes de guardarla.');return}const minutes=Math.round((secs/60)*10)/10;state.history.unshift({id:Date.now(),date:today(),name:exercises[exercise].name,reps:session.reps,sets:session.sets,minutes,seconds:secs});state.xp=(state.xp||0)+10;save();resetSession();renderArena();renderTraining();renderProgress();toast('Sesión guardada · +10 XP');vibrate()};
+$('#sessionSave').onclick=()=>{if(session.running)pauseSession();const secs=elapsed();if(secs<1&&session.reps===0&&session.sets===0){toast('Registra algo de tu sesión antes de guardarla.');return}const minutes=Math.round((secs/60)*10)/10;state.history.unshift({id:Date.now(),date:today(),name:exercises[exercise].name,reps:session.reps,sets:session.sets,minutes,seconds:secs});state.xp=(state.xp||0)+10;save();resetSession();renderArena();renderTraining();renderProgress();toast('Sesión guardada · +10 XP');feedback('success')};
 async function cameraOn(){const err=$('#cameraError');err.textContent='';if(!navigator.mediaDevices?.getUserMedia){err.textContent='La cámara necesita HTTPS y un navegador compatible.';return}try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('#cameraVideo').srcObject=cameraStream;$('#cameraScreen').classList.add('live');$('#cameraOn').hidden=true;$('#cameraOff').hidden=false}catch(e){err.textContent=e.name==='NotAllowedError'?'No diste permiso. Puedes habilitarlo desde el navegador.':'No se pudo abrir la cámara. Comprueba que esté disponible.'}}
 function cameraOff(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}$('#cameraVideo').srcObject=null;$('#cameraScreen').classList.remove('live');$('#cameraOn').hidden=false;$('#cameraOff').hidden=true}
 $('#cameraOn').onclick=cameraOn;$('#cameraOff').onclick=cameraOff;document.addEventListener('visibilitychange',()=>{if(document.hidden)cameraOff()});
@@ -212,19 +227,33 @@ function renderProgress(){
 }
 $$('[data-period]').forEach(b=>b.onclick=()=>{period=Number(b.dataset.period);$$('[data-period]').forEach(x=>x.classList.toggle('active',x===b));renderProgress()});
 $$('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;$$('[data-kind]').forEach(x=>x.classList.toggle('active',x===b));renderProgress()});
-function updateDuel(){ $('#duelCount').textContent=duel.count;$('#duelTimer').textContent=fmtTime(duel.seconds);$('#duelRep').disabled=!duel.running;$('#duelFinish').disabled=!duel.running;$('#duelStart').disabled=duel.running;$('#duelStart').textContent=duel.running?'RONDA EN CURSO':'INICIAR RONDA DE PRÁCTICA'}
-function endDuel(){if(!duel.running)return;clearInterval(duel.tick);duel.tick=null;duel.running=false;$('#duelMessage').textContent='Ronda terminada. Registraste '+duel.count+' repeticiones. Este resultado se queda en esta pantalla y no es una clasificación.';updateDuel()}
-$('#duelStart').onclick=()=>{if(duel.running)return;duel={running:true,seconds:60,count:0,tick:null};$('#duelMessage').textContent='Ronda iniciada. Mantén tu propio ritmo y termina cuando quieras.';duel.tick=setInterval(()=>{duel.seconds--;if(duel.seconds<=0){duel.seconds=0;endDuel()}updateDuel()},1000);updateDuel()};
-$('#duelRep').onclick=()=>{if(!duel.running)return;duel.count++;updateDuel();vibrate()};
+function updateDuel(){ $('#duelCount').textContent=duel.count;$('#duelSave').hidden=duel.running||duel.count===0||duel.saved;$('#duelTimer').textContent=fmtTime(duel.seconds);$('#duelRep').disabled=!duel.running;$('#duelFinish').disabled=!duel.running;$('#duelStart').disabled=duel.running;$('#duelStart').textContent=duel.running?'RONDA EN CURSO':'INICIAR RONDA DE PRÁCTICA'}
+function endDuel(){if(!duel.running)return;clearInterval(duel.tick);duel.tick=null;duel.running=false;$('#duelMessage').textContent='Ronda terminada. Registraste '+duel.count+' repeticiones. Si quieres, guarda el resultado en tu historial personal.';updateDuel();sound('success')}
+$('#duelStart').onclick=()=>{if(duel.running)return;duel={running:true,seconds:60,count:0,tick:null,saved:false};$('#duelMessage').textContent='Ronda iniciada. Mantén tu propio ritmo y termina cuando quieras.';duel.tick=setInterval(()=>{duel.seconds--;if(duel.seconds<=0){duel.seconds=0;endDuel()}updateDuel()},1000);updateDuel()};
+$('#duelRep').onclick=()=>{if(!duel.running)return;duel.count++;updateDuel();feedback('tap')};
 $('#duelFinish').onclick=endDuel;
+$('#duelSave').onclick=()=>{
+ if(duel.running||duel.count<1||duel.saved)return;
+ const seconds=Math.max(0,60-duel.seconds);
+ state.history.unshift({id:Date.now(),date:today(),name:'RETO DE PRÁCTICA',reps:duel.count,sets:1,minutes:Math.round(seconds/60*10)/10,seconds});
+ state.xp=(state.xp||0)+5;duel.saved=true;save();renderArena();renderProgress();updateDuel();
+ $('#duelMessage').textContent='Resultado guardado en tu historial personal. Ganaste 5 XP por completar el registro.';
+ toast('Resultado guardado · +5 XP');sound('success');
+};
 function renderIdentityAndSettings(){renderIdentity();$('#soundToggle').textContent=state.sound?'SÍ':'NO';$('#soundToggle').classList.toggle('off',!state.sound);$('#vibeToggle').textContent=state.vibe?'SÍ':'NO';$('#vibeToggle').classList.toggle('off',!state.vibe)}
-$('#saveName').onclick=()=>{const n=$('#nameInput').value.trim();if(!n){toast('Escribe un nombre para tu perfil.');return}state.name=n.slice(0,20);save();renderArena();renderIdentityAndSettings();toast('Nombre actualizado')};
-function toggle(key,button){state[key]=!state[key];save();renderIdentityAndSettings();vibrate()}
+function saveProfileName(){
+ const n=$('#nameInput').value.trim().replace(/[<>]/g,'');
+ if(!n){toast('Escribe un nombre para tu perfil.');sound('error');return}
+ state.name=n.slice(0,20);save();renderArena();renderIdentityAndSettings();toast('Nombre actualizado');sound('success');
+}
+$('#saveName').onclick=saveProfileName;
+$('#nameInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveProfileName()}});
+function toggle(key,button){state[key]=!state[key];save();renderIdentityAndSettings();if(key==='sound'&&state.sound)sound('success');else feedback('tap')}
 $('#soundToggle').onclick=()=>toggle('sound');$('#vibeToggle').onclick=()=>toggle('vibe');
 $('#exportData').onclick=()=>{
  const payload={app:'POWER ZONE',version:2,exportedAt:new Date().toISOString(),data:state};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='power-zone-respaldo-'+today()+'.json';a.click();URL.revokeObjectURL(url);toast('Copia de seguridad preparada');
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='power-zone-respaldo-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Copia de seguridad preparada');sound('success');
 };
 $('#importData').onchange=async e=>{
  const file=e.target.files?.[0];if(!file)return;
@@ -235,7 +264,7 @@ $('#importData').onchange=async e=>{
   if(!valid)throw new Error('Datos no válidos');
   if(!confirm('La copia reemplazará el perfil y el historial actuales de este navegador. ¿Continuar?'))return;
   state={...defaultState,name:String(incoming.name||'Atleta').slice(0,20),xp:Math.max(0,Number(incoming.xp)||0),sound:!!incoming.sound,vibe:!!incoming.vibe,history:incoming.history.map(x=>({id:Number(x.id)||Date.now(),date:x.date,name:x.name.slice(0,40),reps:Math.max(0,Math.floor(Number(x.reps)||0)),sets:Math.max(0,Math.floor(Number(x.sets)||0)),minutes:Math.max(0,Number(x.minutes)||0),seconds:Math.max(0,Math.floor(Number(x.seconds)||0))}))};
-  save();renderArena();renderTraining();renderProgress();renderIdentityAndSettings();toast('Copia restaurada correctamente');
+  save();renderArena();renderTraining();renderProgress();renderIdentityAndSettings();toast('Copia restaurada correctamente');sound('success');
  }catch(err){toast('No se pudo importar: archivo no válido.')}finally{e.target.value=''}
 };
 $('#clearData').onclick=()=>{if(!confirm('¿Borrar todo tu historial y experiencia guardados en este dispositivo?'))return;state={...defaultState,name:state.name};save();resetSession();renderArena();renderTraining();renderProgress();renderIdentityAndSettings();toast('Tus datos locales fueron reiniciados')};
