@@ -61,13 +61,14 @@ if (panel) {
     try {
       const matchRef = push(ref(db, "matches"));
       const matchId = matchRef.key;
+      await update(ref(db, "invites/" + id), { status: "accepted", matchId });
       await set(matchRef, {
+        inviteId: id,
         playerA: invite.senderUid, playerB: me.uid,
         nameA: invite.senderName, nameB: me.name,
         status: "active", startedAt: Date.now(),
         scores: { [me.uid]: 0 }
       });
-      await update(ref(db, "invites/" + id), { status: "accepted", matchId });
       openMatch(matchId);
       say("Partida encontrada. ¡Que empiece el reto!", "success");
     } catch (error) {
