@@ -278,7 +278,7 @@ function runDuelClock(){
  updateDuel();
 }
 function endDuel(fromTimer=false){
- if(!duel.running)return;
+ if(!duel.running&&!duel.paused)return;
  stopDuelClock();duel.running=false;duel.paused=false;duel.finished=true;
  $('#duelMessage').textContent=(fromTimer?'Se acabó el minuto. ':'Ronda terminada. ')+'Registraste '+duel.count+' repeticiones. '+(duel.count?'Puedes guardar el resultado en tu historial personal.':'Puedes iniciar otra ronda cuando quieras.');
  updateDuel();feedback('success');
