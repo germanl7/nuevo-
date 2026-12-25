@@ -13,7 +13,7 @@ if (panel) {
   const connectButton = $("#onlineConnect");
   const clean = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   let db, auth, me = null, playerListener = null, inviteListener = null, matchListener = null;
-  let currentMatch = null, currentScore = 0, currentMatchData = null, clock = null, connected = false;
+  let currentMatch = null, currentScore = 0, currentMatchData = null, clock = null, connected = false, matchMissingTimer = null;
 
   function say(message, kind = "") {
     status.textContent = message;
@@ -31,6 +31,8 @@ if (panel) {
     matchListener = null;
     clearInterval(clock);
     clock = null;
+    clearTimeout(matchMissingTimer);
+    matchMissingTimer = null;
   }
   function renderPlayers(snapshot) {
     const all = snapshot.val() || {};
@@ -58,6 +60,7 @@ if (panel) {
     }
   }
   async function acceptInvite(id, invite) {
+    if (!invite || invite.receiverUid !== me.uid || invite.status !== "pending") return;
     try {
       const matchRef = push(ref(db, "matches"));
       const matchId = matchRef.key;
@@ -76,14 +79,26 @@ if (panel) {
       console.error(error);
     }
   }
+  async function rejectInvite(id, invite) {
+    if (!invite || invite.receiverUid !== me.uid || invite.status !== "pending") return;
+    try {
+      await update(ref(db, "invites/" + id), { status: "rejected" });
+      say("Invitación rechazada.", "success");
+    } catch (error) {
+      say("No se pudo rechazar la invitación.", "error");
+    }
+  }
   function renderInvites(snapshot) {
     const all = snapshot.val() || {};
     const incoming = Object.entries(all).filter(([, x]) => x.receiverUid === me.uid && x.status === "pending");
     invitesBox.innerHTML = incoming.length ? incoming.map(([id, x]) =>
-      '<div class="online-player"><span><b>' + clean(x.senderName) + '</b><small>TE INVITA A UNA PARTIDA</small></span><button class="btn btn-gold" data-accept="' + clean(id) + '">ACEPTAR</button></div>'
+      '<div class="online-player"><span><b>' + clean(x.senderName) + '</b><small>TE INVITA A UNA PARTIDA</small></span><div class="online-invite-actions"><button class="btn btn-gold" data-accept="' + clean(id) + '">ACEPTAR</button><button class="btn btn-soft" data-reject="' + clean(id) + '">RECHAZAR</button></div></div>'
     ).join("") : '<div class="online-empty">No tienes invitaciones pendientes.</div>';
     invitesBox.querySelectorAll("[data-accept]").forEach(button => {
       button.addEventListener("click", () => acceptInvite(button.dataset.accept, all[button.dataset.accept]));
+    });
+    invitesBox.querySelectorAll("[data-reject]").forEach(button => {
+      button.addEventListener("click", () => rejectInvite(button.dataset.reject, all[button.dataset.reject]));
     });
     for (const [id, invite] of Object.entries(all)) {
       if (invite.senderUid === me.uid && invite.status === "accepted" && invite.matchId && currentMatch !== invite.matchId) {
@@ -135,10 +150,18 @@ if (panel) {
     matchBox.hidden = false;
     matchListener = onValue(ref(db, "matches/" + matchId), snapshot => {
       if (!snapshot.exists()) {
-        say("La partida ya no está disponible.", "warning");
-        matchBox.hidden = true;
+        say("Preparando la sala de partida…");
+        clearTimeout(matchMissingTimer);
+        matchMissingTimer = setTimeout(() => {
+          if (!currentMatchData) {
+            say("La partida no apareció. Vuelve a enviar o aceptar la invitación.", "warning");
+            matchBox.hidden = true;
+          }
+        }, 8000);
         return;
       }
+      clearTimeout(matchMissingTimer);
+      matchMissingTimer = null;
       renderMatch(snapshot.val());
     }, error => say("Se perdió la conexión con la partida.", "error"));
   }
