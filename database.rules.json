@@ -68,7 +68,7 @@
           ".validate": "newData.isString() && newData.val().length <= 20"
         },
         "status": {
-          ".write": "auth != null && (root.child('matches').child($matchId).child('playerA').val() === auth.uid || root.child('matches').child($matchId).child('playerB').val() === auth.uid)",
+          ".write": "auth != null && (root.child('matches').child($matchId).child('playerA').val() === auth.uid || root.child('matches').child($matchId).child('playerB').val() === auth.uid) && data.val() === 'active' && newData.val() === 'finished'",
           ".validate": "newData.val() === 'active' || newData.val() === 'finished'"
         },
         "startedAt": {
@@ -76,8 +76,8 @@
         },
         "scores": {
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && (root.child('matches').child($matchId).child('playerA').val() === auth.uid || root.child('matches').child($matchId).child('playerB').val() === auth.uid)",
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+            ".write": "auth != null && auth.uid === $uid && (root.child('matches').child($matchId).child('playerA').val() === auth.uid || root.child('matches').child($matchId).child('playerB').val() === auth.uid) && root.child('matches').child($matchId).child('status').val() === 'active'",
+            ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= 9999"
           }
         },
         "$other": {
