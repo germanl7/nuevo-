@@ -11,22 +11,66 @@
 @media(max-width:900px){.hero{grid-template-columns:1fr}.hero-art{min-height:250px}.grid,.exercise-grid{grid-template-columns:repeat(2,1fr)}.nav{display:none}.mobile-menu{display:block}.nav.open{display:flex;position:absolute;top:68px;left:12px;right:12px;background:#101a29;border:1px solid var(--line);border-radius:15px;padding:9px;flex-direction:column}.nav.open button{text-align:left}.topbar{margin:0 -18px;padding:0 18px}.shell{padding-left:18px;padding-right:18px}}
 @media(max-width:600px){.shell{padding-bottom:45px}.topbar{height:68px}.brand{font-size:16px}.status{display:none}.top-actions .primary{padding:10px 12px;font-size:11px}.hero{padding:40px 0 22px;gap:22px}.hero h1{letter-spacing:-2px}.hero p{font-size:14px}.hero-art{min-height:220px}.orb{width:150px;height:150px;font-size:55px}.stats{grid-template-columns:1fr}.grid,.exercise-grid,.builder{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.section-head h2{font-size:24px}.panel{padding:17px}.footer{margin-top:35px}.timer-ring{width:185px;height:185px}.timer-time{font-size:37px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* POWER ZONE visual direction v2 */
+:root{--bg:#080a0d;--panel:#111417;--panel2:#191e22;--line:#2b3034;--muted:#a1a7aa;--text:#f4f3ef;--blue:#d7ff35;--cyan:#d7ff35;--violet:#9da6a0;--gold:#d7ff35;--radius:15px}
+body{background:#080a0d;color:#f4f3ef;font-family:'DM Sans',sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 78% 8%,#29301c55,transparent 32%),linear-gradient(120deg,#080a0d,#0b0e10 55%,#10130e)}
+.shell{max-width:1440px;padding:0 42px 75px}
+.topbar{height:86px;margin:0 -42px;padding:0 42px;background:#090b0de8;border-bottom:1px solid #ffffff17}
+.brand{font-size:20px;letter-spacing:2.4px}.brand-mark{border-radius:8px;background:var(--gold);color:#10130b;box-shadow:none;font-weight:900}.brand span small{letter-spacing:3.3px;color:#8b9390}
+.nav{gap:3px}.nav button{font-size:12px;letter-spacing:.3px;border-radius:7px;padding:12px 15px}.nav button.active,.nav button:hover{background:#d7ff3516;color:var(--gold)}
+.status{color:#c5cebd;font-size:10px;letter-spacing:1px;text-transform:uppercase}.dot{background:var(--gold);box-shadow:0 0 10px #d7ff3580}
+.primary{background:var(--gold);color:#11150a;border-radius:7px;box-shadow:none;text-transform:uppercase;letter-spacing:.7px;font-size:11px}.primary:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.secondary{border-radius:7px;background:#ffffff08;border:1px solid #ffffff28;color:#f4f3ef;text-transform:uppercase;font-size:10px;letter-spacing:.6px}.secondary:hover{border-color:var(--gold);color:var(--gold)}
+.ghost{border-radius:7px;border-color:#ffffff25;color:#c3c7c2}
+.hero{padding:64px 0 48px;grid-template-columns:1fr 1.05fr;gap:52px;min-height:510px}
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:3px}
+.hero h1{font:800 clamp(54px,7vw,94px)/.88 'Space Grotesk';letter-spacing:-5px;margin:22px 0 20px;text-transform:uppercase}
+.hero h1 em{background:none;color:var(--gold);-webkit-text-fill-color:var(--gold);font-style:normal}
+.hero p{font-size:14px;line-height:1.9;color:#a6acab;max-width:490px}
+.hero-actions{margin-top:30px}.hero-actions button{padding:15px 21px}
+.hero-art{min-height:420px;border:0;border-radius:3px;background:linear-gradient(90deg,#07090a 0%,#07090a12 48%,#07090a20 100%),linear-gradient(0deg,#080a0de8 0%,transparent 56%),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=85') center 42%/cover;box-shadow:0 25px 70px #0009;display:block}
+.hero-art:after{content:"";position:absolute;inset:14px;border:1px solid #ffffff36;pointer-events:none}
+.orb{display:none}.art-chip{border:1px solid #ffffff50;background:#090b0d9c;border-radius:2px;letter-spacing:1.5px;font-size:9px;right:28px;top:28px}
+.hero-photo-caption{position:absolute;left:34px;bottom:32px;z-index:1;display:flex;flex-direction:column;gap:13px}.hero-photo-caption span,.hero-photo-caption small{font-size:9px;letter-spacing:2.2px;color:#d6ded3}.hero-photo-caption strong{font:800 clamp(30px,4vw,52px)/.93 'Space Grotesk';letter-spacing:-1.8px}.hero-photo-caption i{font-style:normal;color:var(--gold)}
+.art-label{display:none}
+.stats{gap:0;border:1px solid #ffffff1c;background:#101416;grid-template-columns:repeat(3,1fr)}
+.stat{border:0;border-right:1px solid #ffffff16;border-radius:0;background:transparent;padding:22px 25px}.stat:last-child{border:0}.stat-icon{border-radius:8px;background:#d7ff3516;color:var(--gold)}.stat strong{font-size:28px}.stat small{font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+.section{padding:42px 0}.section-head h2{font:700 32px 'Space Grotesk';letter-spacing:-1px}.section-head p{font-size:12px;color:#969e9a}.section-head{margin-bottom:22px}
+.grid{gap:16px}.card{padding:22px;border-radius:3px;background:#111619;border:1px solid #ffffff1c;min-height:245px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end}
+.card:before{content:"";position:absolute;inset:0;opacity:.38;background:linear-gradient(0deg,#080b0deF 0%,#080b0d66 58%,#080b0d22),url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=75') center/cover;transition:.35s}
+.card:nth-child(2):before{background-image:linear-gradient(0deg,#080b0def 0%,#080b0d66 58%,#080b0d22),url('https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=75')}
+.card:nth-child(3):before{background-image:linear-gradient(0deg,#080b0def 0%,#080b0d66 58%,#080b0d22),url('https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=75')}
+.card:hover{transform:translateY(-4px);border-color:#d7ff3577}.card:hover:before{opacity:.56;transform:scale(1.03)}
+.card>*{position:relative;z-index:1}.card-top{width:100%;align-items:center;margin-bottom:auto}.card-icon{border-radius:8px;background:#090d0dbd;border:1px solid #ffffff35;color:var(--gold)}.pill{color:var(--gold);background:#080b0bbd;border:1px solid #d7ff3560;border-radius:2px;letter-spacing:1px;text-transform:uppercase}
+.card h3{font-size:21px;letter-spacing:-.4px}.card p{font-size:12px;color:#c0c6c1;min-height:0;max-width:320px}.meta{color:#c4cbc4;font-size:10px}.card .secondary{width:auto;min-width:150px;margin-top:8px}
+.tabs{gap:6px}.tab{border-radius:3px;text-transform:uppercase;letter-spacing:1px;font-size:10px}.tab.active{background:#d7ff3518;border-color:#d7ff35;color:var(--gold)}
+.filters input,.filters select,.field{border-radius:5px;background:#0e1315;border-color:#30383a}.exercise-grid{gap:12px}.exercise{background:#111719;border:1px solid #ffffff1b;border-radius:3px;padding:18px}.exercise .emoji{width:44px;height:44px;display:grid;place-items:center;background:#d7ff3512;border:1px solid #d7ff3533;border-radius:8px}.exercise h4{font-size:16px}.exercise p{font-size:11px}.exercise-foot button{color:var(--gold)}
+.builder{gap:14px}.panel{background:#111719;border:1px solid #ffffff1d;border-radius:4px;padding:23px}.panel h3{font-size:19px}.routine-item{border-radius:4px;background:#ffffff08}.empty{border-radius:4px;border-color:#414a43}
+.timer-ring{background:conic-gradient(var(--gold) var(--progress,0%),#29302c 0)}.timer-ring:before{background:#111719}
+.notice{border-radius:3px;border-color:#d7ff3544;background:#d7ff350b;color:#d4d8cb}
+.modal{border-radius:4px;background:#111719;border-color:#3a4440}.close{border-radius:4px}.footer{border-color:#ffffff20;letter-spacing:1px;text-transform:uppercase;font-size:9px}
+.view.active{animation:fade .25s ease}
+@media(max-width:900px){.shell{padding-left:22px;padding-right:22px}.topbar{margin:0 -22px;padding:0 22px}.hero{grid-template-columns:1fr;gap:28px}.hero-art{min-height:350px}.nav.open{background:#111719;border-radius:4px}.grid,.exercise-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.shell{padding-left:15px;padding-right:15px}.topbar{margin:0 -15px;padding:0 15px;height:66px}.brand{font-size:16px}.brand-mark{width:34px;height:34px}.top-actions .primary{font-size:9px;padding:10px}.hero{padding:40px 0 28px;min-height:0}.hero h1{font-size:clamp(49px,15vw,72px);letter-spacing:-3.5px}.hero p{font-size:13px}.hero-art{min-height:290px}.hero-photo-caption{left:23px;bottom:24px}.hero-photo-caption strong{font-size:37px}.stats{grid-template-columns:1fr}.stat{padding:15px 18px;border-right:0;border-bottom:1px solid #ffffff16}.stat:last-child{border-bottom:0}.section{padding:31px 0}.section-head h2{font-size:27px}.grid,.exercise-grid,.builder{grid-template-columns:1fr}.card{min-height:220px}.card p{max-width:100%}.panel{padding:17px}.timer-ring{width:185px;height:185px}}
+
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
- <div class="brand"><div class="brand-mark">✦</div><span>POWER ZONE<small>MOVE WITH PURPOSE</small></span></div>
+ <div class="brand"><div class="brand-mark">✦</div><span>POWER ZONE<small>TRAIN · MOVE · GROW</small></span></div>
  <nav class="nav" id="nav">
   <button class="active" data-view="inicio">Inicio</button><button data-view="rutinas">Rutinas</button><button data-view="ejercicios">Ejercicios</button><button data-view="crear">Crear rutina</button><button data-view="progreso">Mi actividad</button>
  </nav>
- <div class="top-actions"><span class="status"><i class="dot"></i> Tu espacio de entrenamiento</span><button class="primary" data-go="rutinas">Explorar rutinas</button><button class="mobile-menu" id="menu" aria-label="Abrir menú">☰</button></div>
+ <div class="top-actions"><span class="status"><i class="dot"></i> TU CLUB DE ENTRENAMIENTO</span><button class="primary" data-go="rutinas">Explorar rutinas</button><button class="mobile-menu" id="menu" aria-label="Abrir menú">☰</button></div>
 </header>
 <main>
 <section class="view active" id="inicio">
  <div class="hero">
-  <div><div class="eyebrow">ENTRENA A TU MANERA</div><h1>Tu movimiento.<br><em>Tu ritmo.</em></h1><p>Un espacio para descubrir ejercicios, organizar tus sesiones y mantener una actividad física constante. En casa o en el gimnasio, tú eliges cómo empezar.</p><div class="hero-actions"><button class="primary" data-go="rutinas">Ver entrenamientos <span>↗</span></button><button class="secondary" data-go="ejercicios">Explorar ejercicios</button></div></div>
-  <div class="hero-art"><div class="art-chip">CASA · GIMNASIO · MOVILIDAD</div><div class="orb">✦</div><div class="art-label">CONSISTENCIA SOBRE PERFECCIÓN</div></div>
+  <div><div class="eyebrow">EL ENTRENAMIENTO EMPIEZA CONTIGO</div><h1>HAZ QUE<br>CUENTE.<br><em>CADA DÍA.</em></h1><p>Tu espacio para entrenar en casa o en el gimnasio. Encuentra movimientos, crea tus propias sesiones y lleva el control de tu actividad, sin competir con nadie.</p><div class="hero-actions"><button class="primary" data-go="rutinas">Ver entrenamientos <span>↗</span></button><button class="secondary" data-go="ejercicios">Explorar ejercicios</button></div></div>
+  <div class="hero-art"><div class="art-chip">POWER ZONE / TRAINING CLUB</div><div class="hero-photo-caption"><span>01 / YOUR TRAINING SPACE</span><strong>FUERZA.<br>DISCIPLINA.<br><i>EVOLUCIÓN.</i></strong><small>CASA · GIMNASIO · A TU RITMO</small></div></div>
  </div>
  <div class="stats">
   <div class="stat"><div class="stat-icon">◷</div><div><strong id="statSessions">0</strong><small>Sesiones registradas</small></div></div>
