@@ -1,0 +1,50 @@
+{
+  "rules": {
+    "players": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name','online','updatedAt'])",
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+        "online": { ".validate": "newData.isBoolean()" },
+        "updatedAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    "invites": {
+      ".read": "auth != null",
+      "$inviteId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('senderUid').val() === auth.uid && newData.child('status').val() === 'pending') || (data.exists() && data.child('receiverUid').val() === auth.uid && newData.child('senderUid').val() === data.child('senderUid').val() && newData.child('receiverUid').val() === data.child('receiverUid').val() && (newData.child('status').val() === 'accepted' || newData.child('status').val() === 'rejected')))",
+        ".validate": "newData.hasChildren(['senderUid','senderName','receiverUid','receiverName','status','createdAt'])",
+        "senderUid": { ".validate": "newData.isString()" },
+        "senderName": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "receiverUid": { ".validate": "newData.isString()" },
+        "receiverName": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "status": { ".validate": "newData.val() === 'pending' || newData.val() === 'accepted' || newData.val() === 'rejected'" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "matchId": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "$other": { ".validate": false }
+      }
+    },
+    "matches": {
+      "$matchId": {
+        ".read": "auth != null && (data.child('playerA').val() === auth.uid || data.child('playerB').val() === auth.uid)",
+        ".write": "auth != null && !data.exists() && newData.child('playerB').val() === auth.uid",
+        ".validate": "newData.hasChildren(['playerA','playerB','nameA','nameB','status','startedAt'])",
+        "playerA": { ".validate": "newData.isString()" },
+        "playerB": { ".validate": "newData.isString() && newData.val() === auth.uid" },
+        "nameA": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "nameB": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "status": { ".validate": "newData.val() === 'active' || newData.val() === 'finished'" },
+        "startedAt": { ".validate": "newData.isNumber()" },
+        "scores": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (root.child('matches').child($matchId).child('playerA').val() === auth.uid || root.child('matches').child($matchId).child('playerB').val() === auth.uid)",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
