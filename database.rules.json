@@ -12,7 +12,7 @@
           ".validate": "newData.isBoolean()"
         },
         "updatedAt": {
-          ".validate": "!data.exists() || newData.val() === data.val()"
+          ".validate": "newData.isNumber()"
         },
         "$other": {
           ".validate": false
@@ -40,7 +40,7 @@
           ".validate": "!data.exists() ? newData.val() === 'pending' : (data.val() === 'pending' && (newData.val() === 'accepted' || newData.val() === 'rejected'))"
         },
         "createdAt": {
-          ".validate": "newData.isNumber()"
+          ".validate": "!data.exists() || newData.val() === data.val()"
         },
         "matchId": {
           ".validate": "newData.isString() && newData.val().length <= 80 && (!data.exists() || newData.val() === data.val())"
