@@ -20,10 +20,11 @@ if (panel) {
     status.dataset.kind = kind;
   }
   function showSetup() {
-    say("Falta conectar el proyecto Firebase independiente.", "warning");
-    connectButton.disabled = true;
-    connectButton.textContent = "CONFIGURACIÓN PENDIENTE";
-    $("#onlineHelp").hidden = false;
+    const ready = !!(firebaseConfig.apiKey && firebaseConfig.databaseURL && firebaseConfig.projectId && firebaseConfig.appId);
+    say(ready ? "Configuración detectada. Ya puedes conectar." : "Falta conectar el proyecto Firebase independiente.", "warning");
+    connectButton.disabled = !ready;
+    connectButton.textContent = ready ? "CONECTAR A POWER ZONE" : "CONFIGURACIÓN PENDIENTE";
+    $("#onlineHelp").hidden = ready;
   }
   function stopMatchListener() {
     if (matchListener) matchListener();
@@ -175,7 +176,7 @@ if (panel) {
       db = getDatabase(app);
       onAuthStateChanged(auth, async user => {
         if (!user) return;
-        me = { uid: user.uid, name: (window.powerZoneName?.() || "Atleta").trim().slice(0,20) || "Atleta" };
+        me = { uid: user.uid, name: (document.querySelector("#nameInput")?.value || "Atleta").trim().slice(0,20) || "Atleta" };
         try {
           const ownRef = ref(db, "players/" + me.uid);
           await onDisconnect(ownRef).remove();
