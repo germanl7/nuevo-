@@ -94,6 +94,20 @@ body{background:#07090b}.shell{max-width:1500px}
 @media(max-width:1000px){.hero{grid-template-columns:1fr;gap:30px;min-height:0}.hero-art{min-height:420px}.exercise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.hero{padding:44px 0 30px}.hero h1{font-size:clamp(52px,16vw,78px);letter-spacing:-4px}.hero-art{min-height:330px}.hero-photo-caption{left:23px;bottom:25px}.hero-photo-caption strong{font-size:38px}.stat{padding:17px 18px}.section{padding:35px 0}.section-head h2{font-size:29px}.grid,.exercise-grid,.builder{grid-template-columns:1fr}.card{min-height:275px}.card:has(.routine-card-photo){min-height:320px}.exercise-photo{height:205px}.exercise p{min-height:0}.panel{padding:18px}}
 
+
+/* Cámara en vivo: vista privada y sin grabación */
+.camera-feature{margin:18px 0;padding:15px;background:#0b1110;border:1px solid #d9ff3844;border-radius:5px}
+.camera-feature-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.camera-feature-head strong{font:700 13px 'Space Grotesk';letter-spacing:.5px}
+.camera-feature small{display:block;color:#aab2ad;font-size:11px;line-height:1.6;margin-top:7px}
+.camera-stage{display:none;position:relative;margin-top:13px;background:#000;aspect-ratio:4/3;overflow:hidden;border:1px solid #ffffff24}
+.camera-stage.active{display:block}
+.camera-stage video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.camera-live{position:absolute;top:10px;left:10px;background:#080b0de0;color:#d9ff38;padding:7px 9px;font-size:9px;letter-spacing:1.5px}
+.camera-error{color:#ffb5a8;font-size:11px;line-height:1.5;margin-top:9px}
+.camera-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:600px){.camera-feature{padding:12px}.camera-stage{aspect-ratio:3/4}}
+
 </style>
 </head>
 <body>
@@ -182,8 +196,11 @@ function go(view){$$('.view').forEach(v=>v.classList.toggle('active',v.id===view
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 $('#menu').addEventListener('click',()=>$('#nav').classList.toggle('open'));
-function openModal(title,body){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modal').classList.add('show')}
-function closeModal(){$('#modal').classList.remove('show')}
+let cameraStream=null;
+function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null}let video=$('#exerciseCamera');if(video)video.srcObject=null;let stage=$('#cameraStage');if(stage)stage.classList.remove('active');let start=$('#startCamera');if(start)start.hidden=false;let stop=$('#stopCamera');if(stop)stop.hidden=true}
+function openModal(title,body){stopCamera();$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modal').classList.add('show')}
+function closeModal(){stopCamera();$('#modal').classList.remove('show')}
+async function startCamera(){let error=$('#cameraError'),video=$('#exerciseCamera'),stage=$('#cameraStage'),start=$('#startCamera'),stop=$('#stopCamera');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){error.textContent='Este navegador no permite acceder a la cámara desde esta página. Ábrela mediante HTTPS y usa un navegador compatible.';return}start.disabled=true;start.textContent='Solicitando permiso…';error.textContent='';try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=cameraStream;await video.play();stage.classList.add('active');start.hidden=true;stop.hidden=false}catch(err){let messages={NotAllowedError:'No diste permiso para usar la cámara. Puedes habilitarlo desde los permisos del navegador.',NotFoundError:'No se encontró una cámara disponible en este dispositivo.',NotReadableError:'La cámara está ocupada por otra aplicación.'};error.textContent=messages[err.name]||'No se pudo iniciar la cámara. Revisa los permisos del navegador e inténtalo de nuevo.';if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}}finally{if(start){start.disabled=false;start.textContent='Activar cámara'}}}
 $('#closeModal').onclick=closeModal;$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 function routineCard(r){return '<article class="card"><div class="routine-card-photo" style="background-image:url(\''+routinePhoto(r)+'\')"></div><div class="card-top"><div class="card-icon">'+r.icon+'</div><span class="pill">'+r.tag+'</span></div><h3>'+escapeHTML(r.name)+'</h3><p>'+escapeHTML(r.desc)+'</p><div class="meta"><span>◷ '+r.time+'</span><span>• '+r.place+'</span></div><button class="secondary" data-routine="'+r.id+'">Ver rutina</button></article>'}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -195,7 +212,7 @@ $('#routineTabs').addEventListener('click',e=>{let b=e.target.closest('[data-rfi
 function renderExercises(){let q=$('#searchExercise').value.toLowerCase(),p=$('#placeFilter').value,c=$('#categoryFilter').value;let list=exercises.filter(x=>(x.name+' '+x.desc+' '+x.cat).toLowerCase().includes(q)&&(p==='Todos'||x.place===p||x.place==='Ambos'||p==='Ambos'&&x.place==='Casa')&&(c==='Todas'||x.cat===c));$('#exerciseGrid').innerHTML=list.map(e=>'<article class="exercise"><div class="exercise-photo"><img src="'+exercisePhoto(e.id)+'" alt="'+escapeHTML(e.name)+'" loading="lazy"><span>'+e.cat+'</span></div><div class="exercise-content"><h4>'+escapeHTML(e.name)+'</h4><p>'+escapeHTML(e.desc)+'</p><div class="exercise-foot"><span>'+e.place+'</span><button data-detail="'+e.id+'">Ver detalles ↗</button></div></div></article>').join('')||'<div class="empty">No encontramos ejercicios con esos filtros.</div>'}
 ['searchExercise','placeFilter','categoryFilter'].forEach(id=>$('#'+id).addEventListener('input',renderExercises));
 $('#exerciseGrid').addEventListener('click',e=>{let b=e.target.closest('[data-detail]');if(b)showExercise(b.dataset.detail);let a=e.target.closest('[data-add]');if(a)addExercise(a.dataset.add)});
-function showExercise(id){let e=exercises.find(x=>x.id===id);if(!e)return;openModal(e.emoji+' '+e.name,'<p>'+escapeHTML(e.desc)+'</p><h4>Cómo familiarizarte con el movimiento</h4><ol>'+e.steps.map(s=>'<li>'+escapeHTML(s)+'</li>').join('')+'</ol><p><b>Consejo:</b> '+escapeHTML(e.tip)+'</p><p><b>Categoría:</b> '+e.cat+' · <b>Lugar:</b> '+e.place+'</p><button class="primary" id="addFromModal">Añadir a mi rutina</button>');$('#addFromModal').onclick=()=>{addExercise(id);closeModal();go('crear')}}
+function showExercise(id){let e=exercises.find(x=>x.id===id);if(!e)return;openModal(e.emoji+' '+e.name,'<p>'+escapeHTML(e.desc)+'</p><h4>Cómo familiarizarte con el movimiento</h4><ol>'+e.steps.map(s=>'<li>'+escapeHTML(s)+'</li>').join('')+'</ol><p><b>Consejo:</b> '+escapeHTML(e.tip)+'</p><p><b>Categoría:</b> '+e.cat+' · <b>Lugar:</b> '+e.place+'</p><div class="camera-feature"><div class="camera-feature-head"><strong>VISTA EN VIVO · TU CÁMARA</strong><button class="secondary" id="startCamera" type="button">Activar cámara</button></div><small>Comprueba cómo realizas el movimiento en pantalla. La cámara solo muestra el vídeo en este dispositivo: POWER ZONE no graba ni envía imágenes.</small><div class="camera-stage" id="cameraStage"><video id="exerciseCamera" autoplay playsinline muted></video><span class="camera-live">● EN VIVO · SIN GRABAR</span></div><div class="camera-actions"><button class="ghost" id="stopCamera" type="button" hidden>Apagar cámara</button></div><div class="camera-error" id="cameraError" role="status" aria-live="polite"></div></div><button class="primary" id="addFromModal">Añadir a mi rutina</button>');$('#startCamera').onclick=startCamera;$('#stopCamera').onclick=stopCamera;$('#addFromModal').onclick=()=>{addExercise(id);closeModal();go('crear')}}
 function addExercise(id){if(!selected.includes(id))selected.push(id);renderSelected()}
 function renderSelected(){$('#selectedCount').textContent='('+selected.length+')';$('#selectedList').innerHTML=selected.length?selected.map((id,i)=>{let e=exercises.find(x=>x.id===id);return '<div class="routine-item"><span>'+(i+1)+'. '+escapeHTML(e?.name||id)+'</span><button aria-label="Quitar" data-remove="'+id+'">×</button></div>'}).join(''):'<div class="empty">Todavía no has añadido ejercicios. Ve a la biblioteca y pulsa “Añadir”.</div>'}
 $('#selectedList').addEventListener('click',e=>{let b=e.target.closest('[data-remove]');if(b){selected=selected.filter(x=>x!==b.dataset.remove);renderSelected()}});
