@@ -64,7 +64,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
  <div class="exercise-grid">
   <button class="exercise-card selected" data-exercise="push"><img src="https://images.unsplash.com/photo-1598971639058-fab3c3109a00?auto=format&fit=crop&w=700&q=82" alt="Flexiones"><span class="selected-mark">✓</span><span class="exercise-info"><strong>FLEXIONES</strong><small>Tren superior · Empuje</small></span></button>
   <button class="exercise-card" data-exercise="squat"><img src="https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=700&q=82" alt="Sentadillas"><span class="selected-mark">✓</span><span class="exercise-info"><strong>SENTADILLAS</strong><small>Tren inferior · Piernas</small></span></button>
-  <button class="exercise-card" data-exercise="core"><img src="https://images.unsplash.com/photo-1566241142559-40e1 dwelling?auto=format&fit=crop&w=700&q=82" alt="Trabajo de zona media"><span class="selected-mark">✓</span><span class="exercise-info"><strong>ZONA MEDIA</strong><small>Abdominales · Control</small></span></button>
+  <button class="exercise-card" data-exercise="core"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=700&q=82" alt="Trabajo de zona media"><span class="selected-mark">✓</span><span class="exercise-info"><strong>ZONA MEDIA</strong><small>Abdominales · Control</small></span></button>
   <button class="exercise-card" data-exercise="mobility"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=700&q=82" alt="Ejercicios de movilidad"><span class="selected-mark">✓</span><span class="exercise-info"><strong>MOVILIDAD</strong><small>Movimiento · Flexibilidad</small></span></button>
  </div>
  <div class="section-head"><h2>Tu sesión</h2><span id="sessionState" class="tag">LISTA PARA EMPEZAR</span></div>
@@ -135,7 +135,7 @@ let state=readState(),exercise='push',cameraStream=null,session={running:false,s
 const exercises={
  push:{name:'FLEXIONES',meta:'Tren superior · Empuje',desc:'Escoge una variante que puedas realizar cómodamente. Puedes usar una pared o una superficie elevada como apoyo.',img:'https://images.unsplash.com/photo-1598971639058-fab3c3109a00?auto=format&fit=crop&w=500&q=82'},
  squat:{name:'SENTADILLAS',meta:'Tren inferior · Piernas',desc:'Haz el movimiento dentro de un rango cómodo y usa una silla firme como referencia si lo necesitas.',img:'https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=500&q=82'},
- core:{name:'ZONA MEDIA',meta:'Abdominales · Control',desc:'Elige un movimiento de zona media que puedas hacer sin molestias. Mantén el control y descansa cuando lo necesites.',img:'https://images.unsplash.com/photo-1566241142559-40e1?auto=format&fit=crop&w=500&q=82'},
+ core:{name:'ZONA MEDIA',meta:'Abdominales · Control',desc:'Elige un movimiento de zona media que puedas hacer sin molestias. Mantén el control y descansa cuando lo necesites.',img:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=500&q=82'},
  mobility:{name:'MOVILIDAD',meta:'Movimiento · Flexibilidad',desc:'Dedica este espacio a movimientos suaves y controlados para explorar tu movilidad sin forzar el cuerpo.',img:'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=500&q=82'}
 };
 function save(){try{localStorage.setItem('power_zone_public_v2',JSON.stringify(state))}catch{toast('No se pudo guardar. Revisa el espacio del navegador.')}}
