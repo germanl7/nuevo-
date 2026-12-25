@@ -194,7 +194,7 @@ function renderCalendar(){
  let html='';for(let i=0;i<offset;i++)html+='<div class="calendar-empty" aria-hidden="true"></div>';
  for(let n=1;n<=days;n++){const key=dateKey(new Date(y,m,n)),future=key>todayKey,done=active.has(key);html+='<button type="button" class="calendar-day'+(done?' done':'')+(key===todayKey?' today':'')+(key===selectedCalendarDate?' selected':'')+'" data-calendar-date="'+key+'" '+(future?'disabled':'')+' aria-label="'+n+(done?', con actividad':'')+'">'+n+(done?'<i class="day-dot"></i>':'')+'</button>'}
  $('#calendarGrid').innerHTML=html;
- $('#calendarGrid [data-calendar-date]').forEach(b=>b.addEventListener('click',()=>{selectedCalendarDate=b.dataset.calendarDate;renderCalendar();renderCalendarDetail()}));
+ $$('#calendarGrid [data-calendar-date]').forEach(b=>b.addEventListener('click',()=>{selectedCalendarDate=b.dataset.calendarDate;renderCalendar();renderCalendarDetail()}));
  renderCalendarDetail();
 }
 function renderCalendarDetail(){
