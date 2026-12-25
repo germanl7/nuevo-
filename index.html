@@ -159,7 +159,7 @@ function sound(type='tap'){
 }
 function vibrate(){if(state.vibe&&navigator.vibrate)navigator.vibrate(22)}
 function feedback(type='tap'){sound(type);vibrate()}
-function go(id){$('.view').forEach(v=>v.classList.toggle('active',v.id===id));$$('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='progreso')renderProgress();if(id==='entrenar')renderTraining();window.scrollTo({top:0,behavior:'smooth'})}
+function go(id){$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));$$('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='progreso')renderProgress();if(id==='entrenar')renderTraining();window.scrollTo({top:0,behavior:'smooth'})}
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 function selectExercise(id){if(!exercises[id])return;exercise=id;renderTraining();go('entrenar')}
