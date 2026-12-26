@@ -23,6 +23,57 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 @media(max-width:430px){.calendar{padding:12px}.calendar-summary{gap:5px}.calendar-summary>div{padding:8px 5px}.calendar-summary b{font-size:20px}.calendar-grid,.calendar-weekdays{gap:3px}.calendar-grid .calendar-day{min-height:32px;border-radius:7px}.calendar-nav{gap:4px}.calendar-nav-btn{min-width:31px;height:32px}.hero-copy{max-width:74%}.hero-title{font-size:40px}.hero-crest{right:-25px;transform:scale(.68);top:83px}.arena-feature{min-height:295px}.hero-actions .btn{padding:12px 13px}.exercise-card{min-height:155px}.progress-card{padding:12px 9px}.progress-card .metric-number{font-size:29px}.calendar-grid{gap:3px}.calendar-grid div{border-radius:7px;font-size:10px}.bottom-nav button{font-size:8px}.bottom-nav button .nav-icon{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* POWER ZONE — tema negro mate */
+:root{--bg:#080808;--panel:#171717;--panel2:#222;--line:#383838;--blue:#bdbdbd;--blue2:#f2f2f2;--gold:#f1f1f1;--gold2:#bdbdbd;--green:#a9d5b5;--red:#e59a9a;--ink:#f5f5f5;--muted:#b4b4b4;--shadow:0 18px 45px #000b}
+body{background:radial-gradient(ellipse at 50% -15%,#292929 0,transparent 48%),linear-gradient(145deg,#050505,#111 58%,#080808)}
+body:before{opacity:.035;background-image:linear-gradient(45deg,#fff 12.5%,transparent 12.5%,transparent 50%,#fff 50%,#fff 62.5%,transparent 62.5%,transparent);mask-image:linear-gradient(#000,transparent 85%)}
+.topbar,.bottom-nav{background:#090909ed;border-color:#ffffff20}
+.brand-symbol,.profile-emblem{background:linear-gradient(145deg,#f5f5f5,#777);color:#111;box-shadow:0 7px 20px #0008}
+.brand-name small,.eyebrow{color:#c5c5c5}
+.top-status,.tag,.filter-btn{background:#1b1b1b;border-color:#555;color:#e3e3e3}
+.top-avatar{background:linear-gradient(145deg,#555,#191919);border-color:#aaa}
+.panel,.rank-panel,.mission,.quick-tile,.exercise-card,.stat-box,.calendar-summary>div,.calendar-detail,.session-clock{background:linear-gradient(145deg,#242424,#111);border-color:#454545}
+.arena-feature{background:linear-gradient(115deg,#292929,#151515 60%,#303030);border-color:#555}
+.arena-feature:before{background:radial-gradient(circle at 80% 48%,#fff1,transparent 35%),linear-gradient(90deg,transparent,#ffffff05)}
+.arena-feature:after{border-color:#ffffff20}
+.hero-title em,.rank-center strong,.rank-badge-inner,.mission strong,.stat-box strong,.settings-card h3,.clock-value,.calendar-summary b,.calendar-detail strong,.calendar-detail .detail-line b,.progress-card .metric-number{color:#f1f1f1}
+.rank-badge{background:linear-gradient(145deg,#eee,#555 55%,#222)}
+.rank-badge-inner{background:linear-gradient(145deg,#333,#111)}
+.crest-shape{background:linear-gradient(145deg,#eee,#777 55%,#333)}
+.crest-inner{background:linear-gradient(145deg,#292929,#080808)}
+.crest-caption{color:#eee}
+.btn-gold,.btn-blue{color:#111;background:linear-gradient(180deg,#f0f0f0,#aaa);box-shadow:0 6px 0 #555,0 12px 24px #0005}
+.btn-soft,.btn-danger{background:#242424;border-color:#555;color:#eee}
+.btn-danger{background:#3a2525;border-color:#765050;color:#ffe4e4}
+.progress-fill,.bar{background:linear-gradient(90deg,#777,#eee);box-shadow:none}
+.calendar-grid .calendar-day.done{background:#444;border-color:#aaa;color:#fff}
+.calendar-grid .calendar-day.selected{box-shadow:0 0 0 2px #eee;background:#555}
+.calendar-grid .calendar-day.today{outline-color:#ddd}
+.calendar-grid .calendar-day .day-dot,.active-dot{background:#eee}
+.today-dot{border-color:#ddd}
+.filter-btn.active,.bottom-nav button.active{background:#ffffff18;border-color:#aaa;color:#fff}
+.bottom-nav button.active .nav-icon{filter:none}
+.mission-icon{background:#ffffff12;color:#eee}
+.xp-line b,.calendar-today-btn{color:#eee}
+.calendar-today-btn,.calendar-nav-btn{border-color:#555;background:#222;color:#eee}
+.toast{background:#eee;color:#111}
+.field{background:#101010;border-color:#555}
+.toggle{background:#294333;color:#c8f2d5}.toggle.off{background:#443030;color:#ffd0d0}
+.exercise-card.selected{border-color:#eee;box-shadow:0 0 0 2px #ffffff20}
+.disclaimer{background:#ffffff08;border-color:#444;color:#c3c3c3}
+
+
+.routine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.routine-card{padding:18px}
+.routine-card h3{font:900 25px 'Barlow Condensed';letter-spacing:.7px;margin:7px 0 9px;color:#f1f1f1}
+.routine-steps,.routine-list{margin:12px 0 0;padding-left:21px;color:#e7e7e7;font-size:11px;line-height:1.7}
+.routine-steps li,.routine-list li{padding:5px 0;border-bottom:1px solid #ffffff12}
+.routine-steps li:last-child,.routine-list li:last-child{border:0}
+.routine-steps span{display:block;color:#aaa;font-size:10px}
+.routine-steps b,.routine-list b{color:#fff}
+@media(max-width:760px){.routine-grid{grid-template-columns:1fr}.routine-card{padding:16px}}
+
 </style>
 </head>
 <body>
@@ -67,6 +118,32 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   <button class="exercise-card" data-exercise="squat"><img src="https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=700&q=82" alt="Sentadillas"><span class="selected-mark">✓</span><span class="exercise-info"><strong>SENTADILLAS</strong><small>Tren inferior · Piernas</small></span></button>
   <button class="exercise-card" data-exercise="core"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=700&q=82" alt="Trabajo de zona media"><span class="selected-mark">✓</span><span class="exercise-info"><strong>ZONA MEDIA</strong><small>Abdominales · Control</small></span></button>
   <button class="exercise-card" data-exercise="mobility"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=700&q=82" alt="Ejercicios de movilidad"><span class="selected-mark">✓</span><span class="exercise-info"><strong>MOVILIDAD</strong><small>Movimiento · Flexibilidad</small></span></button>
+ </div>
+ <div class="section-head"><h2>Rutinas y guías</h2><span>ENTRENA A TU RITMO</span></div>
+ <div class="routine-grid">
+  <article class="routine-card panel">
+   <div class="eyebrow">GUÍA TÉCNICA AVANZADA</div><h3>PROGRESIONES PARA LA FULL PLANCHE</h3>
+   <p class="muted">Una habilidad avanzada de fuerza y control. No es una rutina para principiantes ni una meta que debas intentar sin preparación.</p>
+   <ol class="routine-steps"><li><b>Planche Lean</b><span>Base de inclinación y control.</span></li><li><b>Tuck Planche</b><span>Variante compacta de alta exigencia.</span></li><li><b>Advanced Tuck</b><span>Progresión avanzada.</span></li><li><b>Straddle Planche</b><span>Variante avanzada con piernas separadas.</span></li><li><b>One Leg Planche</b><span>Variante avanzada unilateral.</span></li><li><b>Full Planche</b><span>Habilidad de nivel muy avanzado.</span></li></ol>
+   <div class="disclaimer">Practica estas habilidades únicamente con la supervisión presencial de un entrenador cualificado. No fuerces muñecas, hombros ni espalda; detente si aparece dolor.</div>
+  </article>
+  <article class="routine-card panel">
+   <div class="eyebrow">FUERZA GENERAL</div><h3>RUTINA DE CUERPO COMPLETO</h3>
+   <p class="muted">Una sesión equilibrada para desarrollar fuerza, coordinación y movilidad. Elige variantes cómodas y deja tiempo de recuperación.</p>
+   <ul class="routine-list"><li><b>Calentamiento:</b> movilidad suave y marcha en el sitio.</li><li><b>Tren superior:</b> flexiones adaptadas a tu nivel.</li><li><b>Piernas:</b> sentadillas controladas o levantarse de una silla.</li><li><b>Zona media:</b> ejercicios de estabilidad sin contener la respiración.</li><li><b>Vuelta a la calma:</b> caminar despacio y respirar con tranquilidad.</li></ul>
+   <div class="disclaimer">No hay una cantidad obligatoria de repeticiones. Ajusta la actividad a tu experiencia, descansa cuando lo necesites y prioriza la técnica.</div>
+  </article>
+  <article class="routine-card panel">
+   <div class="eyebrow">WORKOUT ZONE</div><h3>ZONA DE ABDOMINALES</h3>
+   <p class="muted">Una selección de movimientos de zona media. Haz solo los que puedas realizar con control y sin molestias.</p>
+   <ul class="routine-list"><li>Bird-dog (extensión alternada).</li><li>Dead bug (control boca arriba).</li><li>Plancha inclinada apoyando las manos en una superficie estable.</li><li>Puente de glúteos.</li><li>Marcha controlada en el sitio.</li><li>Toques alternos de talón, sin tirar del cuello.</li><li>Elevación alternada de rodillas de pie.</li><li>Respiración y control abdominal suave.</li></ul>
+   <div class="disclaimer">Puedes hacer pausas entre movimientos o terminar antes. La calidad del movimiento importa más que completar una ronda.</div>
+  </article>
+  <article class="routine-card panel">
+   <div class="eyebrow">ANTES DE ENTRENAR</div><h3>CALENTAMIENTO COMPLETO</h3>
+   <ul class="routine-list"><li>Camina suavemente en el sitio para empezar a moverte.</li><li>Haz círculos pequeños y cómodos con los hombros.</li><li>Mueve los brazos hacia delante y hacia atrás sin forzar.</li><li>Realiza giros suaves del tronco dentro de un rango cómodo.</li><li>Flexiona y estira tobillos y rodillas con control.</li><li>Haz algunas sentadillas poco profundas o levántate de una silla.</li><li>Termina con respiración tranquila y comienza la sesión gradualmente.</li></ul>
+   <div class="disclaimer">El calentamiento debe sentirse cómodo, no agotador. Evita rebotes y movimientos bruscos.</div>
+  </article>
  </div>
  <div class="section-head"><h2>Tu sesión</h2><span id="sessionState" class="tag">LISTA PARA EMPEZAR</span></div>
  <div class="session-layout">
