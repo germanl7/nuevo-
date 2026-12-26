@@ -75,6 +75,14 @@ body:before{opacity:.035;background-image:linear-gradient(45deg,#fff 12.5%,trans
 @media(max-width:760px){.routine-grid{grid-template-columns:1fr}.routine-card{padding:16px}}
 
 
+
+.exercise-demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:14px 0 2px}
+.exercise-demo{min-width:0;overflow:hidden;border:1px solid #444;border-radius:13px;background:#171717;display:flex;flex-direction:column}
+.exercise-demo img{display:block;width:100%;height:142px;object-fit:cover;background:#292929}
+.exercise-demo b{font:800 16px 'Barlow Condensed';letter-spacing:.3px;color:#f2f2f2;padding:10px 10px 2px}
+.exercise-demo span{font-size:10px;line-height:1.5;color:#bcbcbc;padding:0 10px 11px}
+@media(max-width:430px){.exercise-demo-grid{grid-template-columns:1fr}.exercise-demo{display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}.exercise-demo img{grid-row:1 / span 2;height:112px}.exercise-demo b{padding:10px 10px 3px}.exercise-demo span{padding:0 10px 9px}}
+
 .routine-cover{display:block;width:100%;height:155px;object-fit:cover;border-radius:13px;margin:0 0 14px;border:1px solid #ffffff22}
 .exercise-card img{display:block;object-position:center;min-height:100%;background:#292929}
 .exercise-card:after{background:linear-gradient(0deg,#080808f5 0%,#08080825 75%)}
@@ -128,26 +136,42 @@ body:before{opacity:.035;background-image:linear-gradient(45deg,#fff 12.5%,trans
  <div class="section-head"><h2>Rutinas y guías</h2><span>ENTRENA A TU RITMO</span></div>
  <div class="routine-grid">
   <article class="routine-card panel">
-   <img class="routine-cover" src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=85" alt="Persona realizando movilidad y estiramientos suaves" loading="lazy"><div class="eyebrow">ANTES DE ENTRENAR</div><h3>CALENTAMIENTO COMPLETO</h3>
-   <ul class="routine-list"><li>Camina suavemente en el sitio para empezar a moverte.</li><li>Haz círculos pequeños y cómodos con los hombros.</li><li>Mueve los brazos hacia delante y hacia atrás sin forzar.</li><li>Realiza giros suaves del tronco dentro de un rango cómodo.</li><li>Flexiona y estira tobillos y rodillas con control.</li><li>Haz algunas sentadillas poco profundas o levántate de una silla.</li><li>Termina con respiración tranquila y comienza la sesión gradualmente.</li></ul>
+   <div class="eyebrow">ANTES DE ENTRENAR</div><h3>CALENTAMIENTO COMPLETO</h3>
+   <div class="exercise-demo-grid">
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=640&q=82" alt="Persona realizando movilidad suave" loading="lazy"><b>Marcha suave en el sitio</b><span>Empieza caminando sin prisa y mueve los brazos naturalmente.</span></article>
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?auto=format&fit=crop&w=640&q=82" alt="Persona realizando calentamiento" loading="lazy"><b>Círculos de hombros</b><span>Haz círculos pequeños, lentos y cómodos.</span></article>
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=640&q=82" alt="Persona moviendo los brazos durante ejercicio" loading="lazy"><b>Balanceo de brazos</b><span>Lleva los brazos adelante y atrás sin forzar.</span></article>
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=640&q=82" alt="Persona realizando movilidad del tronco" loading="lazy"><b>Giros suaves del tronco</b><span>Gira poco a poco, sin rebotes.</span></article>
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=640&q=82" alt="Persona realizando movilidad de piernas" loading="lazy"><b>Movilidad de tobillos y rodillas</b><span>Flexiona y estira dentro de un rango cómodo.</span></article>
+    <article class="exercise-demo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Squatting.jpg" alt="Fotografía de una sentadilla" loading="lazy"><b>Sentadilla poco profunda</b><span>También puedes levantarte de una silla firme.</span></article>
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=640&q=82" alt="Persona respirando y relajándose" loading="lazy"><b>Respiración tranquila</b><span>Termina el calentamiento respirando con naturalidad.</span></article>
+   </div>
    <div class="disclaimer">El calentamiento debe sentirse cómodo, no agotador. Evita rebotes y movimientos bruscos.</div>
-  </article>
-  <article class="routine-card panel">
-   <div class="eyebrow">GUÍA TÉCNICA AVANZADA</div><h3>PROGRESIONES PARA LA FULL PLANCHE</h3>
-   <p class="muted">Una habilidad avanzada de fuerza y control. No es una rutina para principiantes ni una meta que debas intentar sin preparación.</p>
-   <ol class="routine-steps"><li><b>Planche Lean</b><span>Base de inclinación y control.</span></li><li><b>Tuck Planche</b><span>Variante compacta de alta exigencia.</span></li><li><b>Advanced Tuck</b><span>Progresión avanzada.</span></li><li><b>Straddle Planche</b><span>Variante avanzada con piernas separadas.</span></li><li><b>One Leg Planche</b><span>Variante avanzada unilateral.</span></li><li><b>Full Planche</b><span>Habilidad de nivel muy avanzado.</span></li></ol>
-   <div class="disclaimer">Practica estas habilidades únicamente con la supervisión presencial de un entrenador cualificado. No fuerces muñecas, hombros ni espalda; detente si aparece dolor.</div>
   </article>
   <article class="routine-card panel">
    <div class="eyebrow">FUERZA GENERAL</div><h3>RUTINA DE CUERPO COMPLETO</h3>
    <p class="muted">Una sesión equilibrada para desarrollar fuerza, coordinación y movilidad. Elige variantes cómodas y deja tiempo de recuperación.</p>
-   <ul class="routine-list"><li><b>Calentamiento:</b> movilidad suave y marcha en el sitio.</li><li><b>Tren superior:</b> flexiones adaptadas a tu nivel.</li><li><b>Piernas:</b> sentadillas controladas o levantarse de una silla.</li><li><b>Zona media:</b> ejercicios de estabilidad sin contener la respiración.</li><li><b>Vuelta a la calma:</b> caminar despacio y respirar con tranquilidad.</li></ul>
+   <div class="exercise-demo-grid">
+    <article class="exercise-demo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Push-up.jpg" alt="Fotografía de una flexión" loading="lazy"><b>Flexiones adaptadas</b><span>Usa una pared o una superficie elevada si lo necesitas.</span></article>
+    <article class="exercise-demo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Squatting.jpg" alt="Fotografía de una sentadilla" loading="lazy"><b>Sentadillas controladas</b><span>Otra opción es levantarte y sentarte en una silla firme.</span></article>
+    <article class="exercise-demo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bird_dog_exercise.jpg" alt="Fotografía del ejercicio bird dog" loading="lazy"><b>Bird-dog</b><span>Desde cuatro apoyos, extiende brazo y pierna contrarios con control.</span></article>
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=640&q=82" alt="Persona caminando suavemente" loading="lazy"><b>Vuelta a la calma</b><span>Camina despacio y deja que la respiración vuelva a la normalidad.</span></article>
+   </div>
    <div class="disclaimer">No hay una cantidad obligatoria de repeticiones. Ajusta la actividad a tu experiencia, descansa cuando lo necesites y prioriza la técnica.</div>
   </article>
   <article class="routine-card panel">
    <div class="eyebrow">WORKOUT ZONE</div><h3>ZONA DE ABDOMINALES</h3>
    <p class="muted">Una selección de movimientos de zona media. Haz solo los que puedas realizar con control y sin molestias.</p>
-   <ul class="routine-list"><li>Bird-dog (extensión alternada).</li><li>Dead bug (control boca arriba).</li><li>Plancha inclinada apoyando las manos en una superficie estable.</li><li>Puente de glúteos.</li><li>Marcha controlada en el sitio.</li><li>Toques alternos de talón, sin tirar del cuello.</li><li>Elevación alternada de rodillas de pie.</li><li>Respiración y control abdominal suave.</li></ul>
+   <div class="exercise-demo-grid">
+    <article class="exercise-demo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bird_dog_exercise.jpg" alt="Fotografía del bird dog" loading="lazy"><b>Bird-dog</b><span>En cuatro apoyos, alarga brazo y pierna contrarios sin girar el tronco.</span></article>
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=640&q=82" alt="Persona haciendo ejercicio de control abdominal en el suelo" loading="lazy"><b>Dead bug</b><span>Boca arriba, mueve brazo y pierna contrarios lentamente.</span></article>
+    <article class="exercise-demo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Push-up.jpg" alt="Fotografía de una posición de apoyo de brazos" loading="lazy"><b>Plancha inclinada</b><span>Apoya las manos en una pared o superficie estable y mantén una postura cómoda.</span></article>
+    <article class="exercise-demo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Glute-bridge.png" alt="Fotografía del puente de glúteos" loading="lazy"><b>Puente de glúteos</b><span>Boca arriba y con rodillas flexionadas, eleva la pelvis suavemente.</span></article>
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=640&q=82" alt="Persona realizando marcha suave" loading="lazy"><b>Marcha controlada</b><span>Alterna los pasos en el sitio sin apresurarte.</span></article>
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?auto=format&fit=crop&w=640&q=82" alt="Persona haciendo ejercicio de zona media" loading="lazy"><b>Toques alternos de talón</b><span>Boca arriba, alcanza cada talón sin tirar del cuello.</span></article>
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=640&q=82" alt="Persona levantando una rodilla durante ejercicio" loading="lazy"><b>Elevación alternada de rodillas</b><span>De pie, levanta una rodilla cada vez con equilibrio.</span></article>
+    <article class="exercise-demo"><img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=640&q=82" alt="Persona practicando respiración tranquila" loading="lazy"><b>Respiración y control suave</b><span>Respira con naturalidad y evita contener el aire.</span></article>
+   </div>
    <div class="disclaimer">Puedes hacer pausas entre movimientos o terminar antes. La calidad del movimiento importa más que completar una ronda.</div>
   </article>
  </div>
